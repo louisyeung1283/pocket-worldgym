@@ -1,0 +1,8 @@
+name: diffusion_pusht_ddim10
+repo_id: lerobot/diffusion_pusht
+revision: null
+overrides:
+  noise_scheduler_type: DDIM
+  num_inference_steps: 10
+noise_seed: 0
+description: Diffusion Policy (lerobot/diffusion_pusht) with DDIM, 10 steps.

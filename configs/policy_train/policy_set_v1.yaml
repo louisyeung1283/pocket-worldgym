@@ -1,0 +1,13 @@
+policies:
+  - configs/policies/diff_m_s0_005k.yaml
+  - configs/policies/diff_m_s0_010k.yaml
+  - configs/policies/diff_m_s0_020k.yaml
+  - configs/policies/diff_m_s0_040k.yaml
+  - configs/policies/diff_m_s0_070k.yaml
+  - configs/policies/diff_m_s0_100k.yaml
+  - configs/policies/diff_s_s1_010k.yaml
+  - configs/policies/diff_s_s1_025k.yaml
+  - configs/policies/diff_s_s1_050k.yaml
+  - configs/policies/vqbet_s0_040k.yaml
+  - configs/policies/vqbet_s0_070k.yaml
+  - configs/policies/vqbet_s0_100k.yaml

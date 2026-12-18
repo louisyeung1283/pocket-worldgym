@@ -1,0 +1,392 @@
+R=1000 replicates, N=500, P=10, mu=[0.2, 0.3, 0.38, 0.45, 0.5, 0.55, 0.62, 0.7, 0.75, 0.8], sigma=0.45, w=0.5, v=0.3
+
+##### E1: level estimation variance (single policy, finite-pop target = mean over N seeds)
+  rho    k   Var real         th    Var cv*         th   Var ppi1         th  ratio 1/(1-r2)
+ 0.30    5  3.980e-02  4.018e-02  3.579e-02  3.656e-02  5.469e-02  5.625e-02   1.11     1.10
+ 0.30   20  9.846e-03  9.739e-03  8.943e-03  8.863e-03  1.366e-02  1.364e-02   1.10     1.10
+ 0.30  100  1.683e-03  1.623e-03  1.528e-03  1.477e-03  2.287e-03  2.273e-03   1.10     1.10
+ 0.60    5  4.009e-02  4.018e-02  2.573e-02  2.571e-02  3.230e-02  3.214e-02   1.56     1.56
+ 0.60   20  9.891e-03  9.739e-03  6.314e-03  6.233e-03  7.842e-03  7.792e-03   1.57     1.56
+ 0.60  100  1.667e-03  1.623e-03  1.047e-03  1.039e-03  1.291e-03  1.299e-03   1.59     1.56
+ 0.90    5  3.863e-02  4.018e-02  7.587e-03  7.633e-03  7.996e-03  8.035e-03   5.09     5.26
+ 0.90   20  9.757e-03  9.739e-03  1.818e-03  1.851e-03  1.923e-03  1.948e-03   5.37     5.26
+ 0.90  100  1.642e-03  1.623e-03  3.065e-04  3.084e-04  3.211e-04  3.246e-04   5.36     5.26
+Superpopulation target (true mu=0.5), optimal lambda:
+  rho=0.6 k=20: Var ratio real/cv = 1.51  theory 1/(1-(1-f)rho^2) = 1.53
+  rho=0.6 k=100: Var ratio real/cv = 1.47  theory 1/(1-(1-f)rho^2) = 1.40
+  rho=0.6 k=250: Var ratio real/cv = 1.22  theory 1/(1-(1-f)rho^2) = 1.22
+  rho=0.9 k=20: Var ratio real/cv = 4.39  theory 1/(1-(1-f)rho^2) = 4.50
+  rho=0.9 k=100: Var ratio real/cv = 2.63  theory 1/(1-(1-f)rho^2) = 2.84
+  rho=0.9 k=250: Var ratio real/cv = 1.61  theory 1/(1-(1-f)rho^2) = 1.68
+  rho=0.95 k=20: Var ratio real/cv = 7.65  theory 1/(1-(1-f)rho^2) = 7.49
+  rho=0.95 k=100: Var ratio real/cv = 3.62  theory 1/(1-(1-f)rho^2) = 3.60
+  rho=0.95 k=250: Var ratio real/cv = 1.84  theory 1/(1-(1-f)rho^2) = 1.82
+
+##### E2: ranking grid (faithful WM, bias_sd=0.05)
+
+=== faithful bias0.05 (frac sig pairs 0.97): rho_s=0.3, rho_delta(theory)=0.257 ===
+WM-only: spearman=0.969 pairacc=0.960 regret=0.0164
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.805  0.838  0.0558  3.97e-02     1.00    1.07       5.0   1.00    1.07
+real                   10  0.889  0.892  0.0390  1.99e-02     1.00    1.07      10.0   1.00    1.07
+real                   20  0.943  0.936  0.0214  9.80e-03     1.00    1.07      20.0   1.00    1.07
+real                   50  0.978  0.974  0.0108  3.61e-03     1.00    1.07      50.0   1.00    1.06
+real                  100  0.991  0.991  0.0047  1.59e-03     1.00    1.07     100.0   1.00    1.06
+ppi_l1                  5  0.707  0.788  0.0730  7.20e-02     0.55    1.07       2.9   0.58    1.07
+ppi_l1                 10  0.824  0.850  0.0513  3.53e-02     0.57    1.07       5.8   0.58    1.07
+ppi_l1                 20  0.905  0.904  0.0318  1.73e-02     0.57    1.07      11.9   0.60    1.07
+ppi_l1                 50  0.963  0.955  0.0169  6.26e-03     0.58    1.07      31.5   0.63    1.06
+ppi_l1                100  0.982  0.980  0.0083  2.79e-03     0.57    1.07      61.6   0.62    1.06
+cv_orac_level           5  0.812  0.842  0.0519  3.81e-02     1.04    1.07       5.2   1.05    1.07
+cv_orac_level          10  0.896  0.896  0.0349  1.89e-02     1.06    1.07      10.7   1.07    1.07
+cv_orac_level          20  0.946  0.939  0.0203  9.33e-03     1.05    1.07      21.7   1.08    1.07
+cv_orac_level          50  0.979  0.976  0.0109  3.40e-03     1.06    1.07      53.6   1.07    1.06
+cv_orac_level         100  0.991  0.991  0.0046  1.51e-03     1.05    1.07     101.7   1.02    1.06
+cv_orac_rank            5  0.813  0.842  0.0527  3.77e-02     1.05    1.07       5.3   1.05    1.07
+cv_orac_rank           10  0.897  0.898  0.0341  1.87e-02     1.07    1.07      10.9   1.09    1.07
+cv_orac_rank           20  0.947  0.940  0.0202  9.24e-03     1.06    1.07      21.9   1.09    1.07
+cv_orac_rank           50  0.980  0.976  0.0108  3.38e-03     1.07    1.07      54.1   1.08    1.06
+cv_orac_rank          100  0.991  0.992  0.0046  1.50e-03     1.06    1.07     103.0   1.03    1.06
+cv_pp_insample          5  0.728  0.800  0.0825  7.35e-02     0.54    1.07       3.3   0.66    1.07
+cv_pp_insample         10  0.872  0.880  0.0410  2.40e-02     0.83    1.07       8.3   0.83    1.07
+cv_pp_insample         20  0.940  0.934  0.0234  1.04e-02     0.95    1.07      19.3   0.96    1.07
+cv_pp_insample         50  0.979  0.975  0.0111  3.53e-03     1.02    1.07      52.0   1.04    1.06
+cv_pp_insample        100  0.991  0.991  0.0046  1.54e-03     1.03    1.07     100.0   1.00    1.06
+cv_pp_crossfit          5  0.456  0.681  0.1759  2.15e+01     0.00    1.07       2.0   0.40    1.07
+cv_pp_crossfit         10  0.826  0.853  0.0534  3.69e-02     0.54    1.07       6.1   0.61    1.07
+cv_pp_crossfit         20  0.932  0.926  0.0259  1.19e-02     0.83    1.07      17.0   0.85    1.07
+cv_pp_crossfit         50  0.977  0.973  0.0116  3.72e-03     0.97    1.07      49.3   0.99    1.06
+cv_pp_crossfit        100  0.990  0.991  0.0048  1.58e-03     1.01    1.07      98.8   0.99    1.06
+cv_shared_level         5  0.802  0.837  0.0531  4.10e-02     0.97    1.07       4.9   0.98    1.07
+cv_shared_level        10  0.893  0.895  0.0343  1.94e-02     1.03    1.07      10.4   1.04    1.07
+cv_shared_level        20  0.945  0.938  0.0213  9.48e-03     1.03    1.07      21.3   1.06    1.07
+cv_shared_level        50  0.979  0.975  0.0109  3.42e-03     1.05    1.07      52.8   1.06    1.06
+cv_shared_level       100  0.991  0.991  0.0044  1.52e-03     1.05    1.07     102.2   1.02    1.06
+cv_shared_rank          5  0.810  0.841  0.0516  3.88e-02     1.02    1.07       5.2   1.04    1.07
+cv_shared_rank         10  0.896  0.897  0.0349  1.89e-02     1.06    1.07      10.7   1.07    1.07
+cv_shared_rank         20  0.946  0.939  0.0206  9.30e-03     1.05    1.07      21.5   1.07    1.07
+cv_shared_rank         50  0.979  0.976  0.0107  3.39e-03     1.06    1.07      53.7   1.07    1.06
+cv_shared_rank        100  0.991  0.992  0.0047  1.51e-03     1.06    1.07     103.5   1.04    1.06
+cv_shared_rank_xf       5  0.802  0.836  0.0554  4.18e-02     0.95    1.07       4.9   0.97    1.07
+cv_shared_rank_xf      10  0.895  0.896  0.0353  1.93e-02     1.03    1.07      10.6   1.06    1.07
+cv_shared_rank_xf      20  0.946  0.939  0.0204  9.34e-03     1.05    1.07      21.6   1.08    1.07
+cv_shared_rank_xf      50  0.979  0.975  0.0107  3.41e-03     1.06    1.07      53.1   1.06    1.06
+cv_shared_rank_xf     100  0.991  0.992  0.0045  1.51e-03     1.06    1.07     104.0   1.04    1.06
+
+=== faithful bias0.05 (frac sig pairs 0.97): rho_s=0.6, rho_delta(theory)=0.535 ===
+WM-only: spearman=0.969 pairacc=0.962 regret=0.0151
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.801  0.835  0.0582  4.06e-02     1.00    1.40       5.0   1.00    1.40
+real                   10  0.893  0.893  0.0357  1.98e-02     1.00    1.40      10.0   1.00    1.39
+real                   20  0.943  0.935  0.0239  9.78e-03     1.00    1.40      20.0   1.00    1.38
+real                   50  0.978  0.973  0.0115  3.59e-03     1.00    1.40      50.0   1.00    1.35
+real                  100  0.991  0.991  0.0053  1.62e-03     1.00    1.40     100.0   1.00    1.30
+ppi_l1                  5  0.795  0.833  0.0588  4.25e-02     0.95    1.40       4.8   0.95    1.40
+ppi_l1                 10  0.888  0.891  0.0346  2.05e-02     0.97    1.40       9.7   0.97    1.39
+ppi_l1                 20  0.936  0.929  0.0267  1.03e-02     0.95    1.40      18.2   0.91    1.38
+ppi_l1                 50  0.975  0.970  0.0140  3.97e-03     0.90    1.40      45.6   0.91    1.35
+ppi_l1                100  0.990  0.991  0.0051  1.67e-03     0.97    1.40      98.2   0.98    1.30
+cv_orac_level           5  0.846  0.863  0.0453  2.96e-02     1.37    1.40       6.7   1.34    1.40
+cv_orac_level          10  0.919  0.914  0.0292  1.42e-02     1.39    1.40      14.2   1.42    1.39
+cv_orac_level          20  0.956  0.949  0.0201  7.10e-03     1.38    1.40      27.3   1.37    1.38
+cv_orac_level          50  0.983  0.980  0.0089  2.71e-03     1.32    1.40      61.6   1.23    1.35
+cv_orac_level         100  0.993  0.995  0.0037  1.17e-03     1.39    1.40     128.4   1.28    1.30
+cv_orac_rank            5  0.848  0.864  0.0458  2.89e-02     1.40    1.40       6.8   1.37    1.40
+cv_orac_rank           10  0.921  0.915  0.0289  1.39e-02     1.42    1.40      14.5   1.45    1.39
+cv_orac_rank           20  0.958  0.950  0.0195  6.91e-03     1.41    1.40      27.9   1.39    1.38
+cv_orac_rank           50  0.983  0.981  0.0086  2.62e-03     1.37    1.40      63.1   1.26    1.35
+cv_orac_rank          100  0.993  0.995  0.0033  1.14e-03     1.42    1.40     132.3   1.32    1.30
+cv_pp_insample          5  0.779  0.826  0.0633  5.55e-02     0.73    1.40       4.3   0.85    1.40
+cv_pp_insample         10  0.902  0.901  0.0335  1.80e-02     1.10    1.40      11.4   1.14    1.39
+cv_pp_insample         20  0.953  0.945  0.0212  7.88e-03     1.24    1.40      25.2   1.26    1.38
+cv_pp_insample         50  0.982  0.979  0.0097  2.82e-03     1.27    1.40      59.3   1.19    1.35
+cv_pp_insample        100  0.993  0.994  0.0037  1.19e-03     1.37    1.40     126.8   1.27    1.30
+cv_pp_crossfit          5  0.520  0.710  0.1620  2.96e+02     0.00    1.40       2.0   0.40    1.40
+cv_pp_crossfit         10  0.864  0.876  0.0441  2.77e-02     0.72    1.40       8.0   0.80    1.39
+cv_pp_crossfit         20  0.947  0.940  0.0211  8.88e-03     1.10    1.40      22.3   1.12    1.38
+cv_pp_crossfit         50  0.981  0.978  0.0100  2.93e-03     1.22    1.40      58.4   1.17    1.35
+cv_pp_crossfit        100  0.993  0.994  0.0038  1.22e-03     1.34    1.40     124.7   1.25    1.30
+cv_shared_level         5  0.838  0.858  0.0483  3.13e-02     1.30    1.40       6.3   1.25    1.40
+cv_shared_level        10  0.916  0.912  0.0299  1.47e-02     1.35    1.40      13.7   1.37    1.39
+cv_shared_level        20  0.956  0.948  0.0204  7.20e-03     1.36    1.40      26.8   1.34    1.38
+cv_shared_level        50  0.983  0.980  0.0093  2.72e-03     1.32    1.40      61.4   1.23    1.35
+cv_shared_level       100  0.993  0.994  0.0037  1.17e-03     1.39    1.40     127.9   1.28    1.30
+cv_shared_rank          5  0.845  0.862  0.0458  2.99e-02     1.36    1.40       6.6   1.33    1.40
+cv_shared_rank         10  0.920  0.915  0.0287  1.41e-02     1.41    1.40      14.4   1.44    1.39
+cv_shared_rank         20  0.958  0.950  0.0197  6.96e-03     1.40    1.40      28.0   1.40    1.38
+cv_shared_rank         50  0.983  0.981  0.0088  2.63e-03     1.37    1.40      63.0   1.26    1.35
+cv_shared_rank        100  0.993  0.995  0.0033  1.14e-03     1.42    1.40     131.5   1.31    1.30
+cv_shared_rank_xf       5  0.837  0.857  0.0464  3.23e-02     1.26    1.40       6.2   1.24    1.40
+cv_shared_rank_xf      10  0.919  0.913  0.0300  1.43e-02     1.38    1.40      14.1   1.41    1.39
+cv_shared_rank_xf      20  0.957  0.950  0.0200  6.99e-03     1.40    1.40      27.7   1.39    1.38
+cv_shared_rank_xf      50  0.983  0.981  0.0088  2.64e-03     1.36    1.40      62.7   1.25    1.35
+cv_shared_rank_xf     100  0.993  0.995  0.0034  1.14e-03     1.42    1.40     130.1   1.30    1.30
+
+=== faithful bias0.05 (frac sig pairs 0.97): rho_s=0.8, rho_delta(theory)=0.748 ===
+WM-only: spearman=0.968 pairacc=0.961 regret=0.0166
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.805  0.838  0.0552  4.02e-02     1.00    2.27       5.0   1.00    2.24
+real                   10  0.889  0.891  0.0354  1.99e-02     1.00    2.27      10.0   1.00    2.21
+real                   20  0.943  0.935  0.0233  9.55e-03     1.00    2.27      20.0   1.00    2.16
+real                   50  0.977  0.973  0.0117  3.62e-03     1.00    2.27      50.0   1.00    2.01
+real                  100  0.990  0.990  0.0056  1.60e-03     1.00    2.27     100.0   1.00    1.81
+ppi_l1                  5  0.882  0.884  0.0395  2.19e-02     1.84    2.27       9.0   1.80    2.24
+ppi_l1                 10  0.937  0.930  0.0213  1.07e-02     1.85    2.27      18.4   1.84    2.21
+ppi_l1                 20  0.968  0.963  0.0154  5.28e-03     1.81    2.27      38.1   1.91    2.16
+ppi_l1                 50  0.988  0.987  0.0070  1.95e-03     1.85    2.27      87.0   1.74    2.01
+ppi_l1                100  0.995  0.997  0.0023  9.00e-04     1.78    2.27     166.8   1.67    1.81
+cv_orac_level           5  0.898  0.896  0.0360  1.83e-02     2.20    2.27      10.6   2.12    2.24
+cv_orac_level          10  0.948  0.940  0.0187  8.82e-03     2.25    2.27      22.5   2.25    2.21
+cv_orac_level          20  0.974  0.969  0.0131  4.39e-03     2.18    2.27      44.7   2.24    2.16
+cv_orac_level          50  0.991  0.991  0.0055  1.62e-03     2.24    2.27     103.0   2.06    2.01
+cv_orac_level         100  0.996  0.997  0.0020  7.54e-04     2.13    2.27     182.6   1.83    1.81
+cv_orac_rank            5  0.902  0.898  0.0364  1.78e-02     2.25    2.27      10.9   2.18    2.24
+cv_orac_rank           10  0.950  0.942  0.0186  8.55e-03     2.33    2.27      23.4   2.34    2.21
+cv_orac_rank           20  0.974  0.969  0.0131  4.27e-03     2.23    2.27      44.5   2.22    2.16
+cv_orac_rank           50  0.991  0.991  0.0058  1.58e-03     2.30    2.27     104.3   2.09    2.01
+cv_orac_rank          100  0.996  0.998  0.0020  7.36e-04     2.18    2.27     183.1   1.83    1.81
+cv_pp_insample          5  0.844  0.862  0.0508  3.24e-02     1.24    2.27       6.8   1.36    2.24
+cv_pp_insample         10  0.939  0.932  0.0219  1.06e-02     1.88    2.27      19.1   1.91    2.21
+cv_pp_insample         20  0.971  0.966  0.0145  4.79e-03     1.99    2.27      41.1   2.05    2.16
+cv_pp_insample         50  0.990  0.990  0.0057  1.67e-03     2.16    2.27     100.6   2.01    2.01
+cv_pp_insample        100  0.996  0.997  0.0019  7.66e-04     2.09    2.27     180.7   1.81    1.81
+cv_pp_crossfit          5  0.606  0.747  0.1406  2.90e+02     0.00    2.27       2.0   0.40    2.24
+cv_pp_crossfit         10  0.917  0.914  0.0297  1.48e-02     1.34    2.27      13.7   1.37    2.21
+cv_pp_crossfit         20  0.967  0.960  0.0160  5.41e-03     1.76    2.27      36.4   1.82    2.16
+cv_pp_crossfit         50  0.990  0.990  0.0059  1.74e-03     2.08    2.27      97.5   1.95    2.01
+cv_pp_crossfit        100  0.996  0.997  0.0019  7.77e-04     2.06    2.27     177.9   1.78    1.81
+cv_shared_level         5  0.895  0.893  0.0391  1.92e-02     2.09    2.27      10.2   2.04    2.24
+cv_shared_level        10  0.947  0.939  0.0191  8.99e-03     2.21    2.27      22.0   2.20    2.21
+cv_shared_level        20  0.973  0.969  0.0133  4.43e-03     2.16    2.27      44.3   2.21    2.16
+cv_shared_level        50  0.991  0.991  0.0057  1.63e-03     2.22    2.27     102.5   2.05    2.01
+cv_shared_level       100  0.996  0.997  0.0020  7.55e-04     2.12    2.27     181.4   1.81    1.81
+cv_shared_rank          5  0.898  0.896  0.0379  1.83e-02     2.19    2.27      10.6   2.11    2.24
+cv_shared_rank         10  0.949  0.941  0.0187  8.63e-03     2.30    2.27      22.9   2.29    2.21
+cv_shared_rank         20  0.973  0.969  0.0135  4.28e-03     2.23    2.27      44.3   2.21    2.16
+cv_shared_rank         50  0.991  0.991  0.0056  1.58e-03     2.29    2.27     104.4   2.09    2.01
+cv_shared_rank        100  0.996  0.997  0.0020  7.37e-04     2.18    2.27     182.7   1.83    1.81
+cv_shared_rank_xf       5  0.892  0.891  0.0391  1.99e-02     2.02    2.27      10.0   2.00    2.24
+cv_shared_rank_xf      10  0.948  0.940  0.0191  8.79e-03     2.26    2.27      22.4   2.24    2.21
+cv_shared_rank_xf      20  0.973  0.968  0.0137  4.32e-03     2.21    2.27      43.9   2.19    2.16
+cv_shared_rank_xf      50  0.991  0.991  0.0056  1.58e-03     2.28    2.27     104.8   2.10    2.01
+cv_shared_rank_xf     100  0.996  0.997  0.0020  7.39e-04     2.17    2.27     182.7   1.83    1.81
+
+=== faithful bias0.05 (frac sig pairs 0.97): rho_s=0.9, rho_delta(theory)=0.868 ===
+WM-only: spearman=0.969 pairacc=0.963 regret=0.0148
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.804  0.838  0.0587  4.16e-02     1.00    4.05       5.0   1.00    3.93
+real                   10  0.885  0.889  0.0343  2.05e-02     1.00    4.05      10.0   1.00    3.81
+real                   20  0.941  0.934  0.0238  9.83e-03     1.00    4.05      20.0   1.00    3.61
+real                   50  0.976  0.972  0.0123  3.65e-03     1.00    4.05      50.0   1.00    3.10
+real                  100  0.990  0.991  0.0047  1.61e-03     1.00    4.05     100.0   1.00    2.51
+ppi_l1                  5  0.936  0.928  0.0248  1.11e-02     3.74    4.05      18.1   3.63    3.93
+ppi_l1                 10  0.966  0.959  0.0164  5.49e-03     3.73    4.05      34.6   3.46    3.81
+ppi_l1                 20  0.982  0.980  0.0099  2.72e-03     3.61    4.05      65.6   3.28    3.61
+ppi_l1                 50  0.994  0.996  0.0027  9.85e-04     3.70    4.05     147.3   2.95    3.10
+ppi_l1                100  0.997  0.999  0.0009  4.48e-04     3.59    4.05     240.6   2.41    2.51
+cv_orac_level           5  0.942  0.935  0.0225  1.02e-02     4.10    4.05      20.4   4.08    3.93
+cv_orac_level          10  0.969  0.963  0.0154  5.01e-03     4.09    4.05      38.6   3.86    3.81
+cv_orac_level          20  0.984  0.982  0.0094  2.48e-03     3.97    4.05      71.3   3.57    3.61
+cv_orac_level          50  0.995  0.996  0.0025  9.00e-04     4.05    4.05     157.5   3.15    3.10
+cv_orac_level         100  0.998  1.000  0.0008  4.07e-04     3.95    4.05     248.9   2.49    2.51
+cv_orac_rank            5  0.942  0.935  0.0227  1.00e-02     4.16    4.05      20.5   4.10    3.93
+cv_orac_rank           10  0.970  0.963  0.0155  4.93e-03     4.16    4.05      39.0   3.90    3.81
+cv_orac_rank           20  0.985  0.983  0.0094  2.43e-03     4.05    4.05      71.9   3.59    3.61
+cv_orac_rank           50  0.995  0.996  0.0024  8.87e-04     4.11    4.05     158.5   3.17    3.10
+cv_orac_rank          100  0.998  1.000  0.0008  3.98e-04     4.04    4.05     253.8   2.54    2.51
+cv_pp_insample          5  0.910  0.909  0.0320  1.78e-02     2.34    4.05      13.0   2.60    3.93
+cv_pp_insample         10  0.962  0.955  0.0177  6.14e-03     3.34    4.05      30.4   3.04    3.81
+cv_pp_insample         20  0.983  0.980  0.0100  2.70e-03     3.64    4.05      65.7   3.28    3.61
+cv_pp_insample         50  0.995  0.996  0.0026  9.30e-04     3.92    4.05     155.6   3.11    3.10
+cv_pp_insample        100  0.998  1.000  0.0009  4.13e-04     3.89    4.05     253.7   2.54    2.51
+cv_pp_crossfit          5  0.700  0.797  0.1114  2.45e+02     0.00    4.05       3.2   0.64    3.93
+cv_pp_crossfit         10  0.949  0.942  0.0209  8.68e-03     2.36    4.05      23.3   2.33    3.81
+cv_pp_crossfit         20  0.981  0.978  0.0113  3.04e-03     3.24    4.05      60.3   3.01    3.61
+cv_pp_crossfit         50  0.994  0.996  0.0027  9.66e-04     3.78    4.05     150.8   3.02    3.10
+cv_pp_crossfit        100  0.998  1.000  0.0009  4.22e-04     3.82    4.05     249.9   2.50    2.51
+cv_shared_level         5  0.938  0.931  0.0242  1.07e-02     3.91    4.05      19.1   3.83    3.93
+cv_shared_level        10  0.969  0.962  0.0156  5.12e-03     4.00    4.05      37.6   3.76    3.81
+cv_shared_level        20  0.984  0.982  0.0096  2.51e-03     3.92    4.05      70.5   3.53    3.61
+cv_shared_level        50  0.995  0.996  0.0026  9.02e-04     4.04    4.05     157.1   3.14    3.10
+cv_shared_level       100  0.998  1.000  0.0008  4.08e-04     3.95    4.05     248.9   2.49    2.51
+cv_shared_rank          5  0.941  0.934  0.0221  1.03e-02     4.06    4.05      20.2   4.05    3.93
+cv_shared_rank         10  0.970  0.963  0.0157  5.01e-03     4.09    4.05      38.7   3.87    3.81
+cv_shared_rank         20  0.985  0.983  0.0095  2.44e-03     4.03    4.05      71.7   3.59    3.61
+cv_shared_rank         50  0.995  0.996  0.0023  8.88e-04     4.11    4.05     157.4   3.15    3.10
+cv_shared_rank        100  0.998  1.000  0.0008  3.98e-04     4.04    4.05     250.0   2.50    2.51
+cv_shared_rank_xf       5  0.937  0.930  0.0232  1.10e-02     3.78    4.05      18.6   3.72    3.93
+cv_shared_rank_xf      10  0.969  0.963  0.0159  5.10e-03     4.02    4.05      38.5   3.85    3.81
+cv_shared_rank_xf      20  0.985  0.982  0.0096  2.45e-03     4.00    4.05      71.1   3.55    3.61
+cv_shared_rank_xf      50  0.995  0.996  0.0022  8.93e-04     4.08    4.05     154.8   3.10    3.10
+cv_shared_rank_xf     100  0.998  1.000  0.0008  3.99e-04     4.03    4.05     266.0   2.66    2.51
+
+=== faithful bias0.05 (frac sig pairs 0.97): rho_s=0.95, rho_delta(theory)=0.932 ===
+WM-only: spearman=0.969 pairacc=0.962 regret=0.0150
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.806  0.837  0.0578  4.04e-02     1.00    7.61       5.0   1.00    7.14
+real                   10  0.891  0.893  0.0362  2.01e-02     1.00    7.61      10.0   1.00    6.72
+real                   20  0.942  0.934  0.0235  9.71e-03     1.00    7.61      20.0   1.00    6.02
+real                   50  0.977  0.972  0.0109  3.74e-03     1.00    7.61      50.0   1.00    4.58
+real                  100  0.990  0.990  0.0051  1.64e-03     1.00    7.61     100.0   1.00    3.28
+ppi_l1                  5  0.967  0.960  0.0157  5.39e-03     7.49    7.61      35.9   7.17    7.14
+ppi_l1                 10  0.983  0.980  0.0089  2.77e-03     7.25    7.61      61.0   6.10    6.72
+ppi_l1                 20  0.992  0.993  0.0035  1.35e-03     7.22    7.61     116.5   5.82    6.02
+ppi_l1                 50  0.998  0.999  0.0011  5.00e-04     7.47    7.61     221.5   4.43    4.58
+ppi_l1                100  0.999  1.000  0.0002  2.27e-04     7.22    7.61     365.1   3.65    3.28
+cv_orac_level           5  0.968  0.962  0.0151  5.17e-03     7.81    7.61      37.5   7.50    7.14
+cv_orac_level          10  0.984  0.981  0.0081  2.65e-03     7.56    7.61      62.6   6.26    6.72
+cv_orac_level          20  0.992  0.993  0.0038  1.28e-03     7.59    7.61     119.9   5.99    6.02
+cv_orac_level          50  0.998  0.999  0.0011  4.77e-04     7.84    7.61     228.3   4.57    4.58
+cv_orac_level         100  0.999  1.000  0.0002  2.17e-04     7.56    7.61     349.1   3.49    3.28
+cv_orac_rank            5  0.968  0.962  0.0156  5.13e-03     7.87    7.61      37.6   7.51    7.14
+cv_orac_rank           10  0.984  0.981  0.0078  2.64e-03     7.61    7.61      63.0   6.30    6.72
+cv_orac_rank           20  0.993  0.993  0.0037  1.27e-03     7.67    7.61     121.3   6.07    6.02
+cv_orac_rank           50  0.998  0.999  0.0010  4.72e-04     7.92    7.61     232.6   4.65    4.58
+cv_orac_rank          100  0.999  1.000  0.0002  2.15e-04     7.63    7.61     349.1   3.49    3.28
+cv_pp_insample          5  0.949  0.944  0.0215  8.49e-03     4.75    7.61      23.6   4.73    7.14
+cv_pp_insample         10  0.980  0.976  0.0100  3.19e-03     6.29    7.61      55.5   5.55    6.72
+cv_pp_insample         20  0.992  0.992  0.0036  1.37e-03     7.11    7.61     115.0   5.75    6.02
+cv_pp_insample         50  0.998  0.999  0.0011  4.90e-04     7.63    7.61     224.3   4.49    4.58
+cv_pp_insample        100  0.999  1.000  0.0002  2.19e-04     7.47    7.61     365.1   3.65    3.28
+cv_pp_crossfit          5  0.776  0.842  0.0973  6.05e+00     0.01    7.61       5.3   1.06    7.14
+cv_pp_crossfit         10  0.973  0.968  0.0127  4.54e-03     4.42    7.61      44.0   4.40    6.72
+cv_pp_crossfit         20  0.991  0.991  0.0039  1.50e-03     6.49    7.61     106.3   5.32    6.02
+cv_pp_crossfit         50  0.998  0.999  0.0011  5.07e-04     7.37    7.61     226.9   4.54    4.58
+cv_pp_crossfit        100  0.999  1.000  0.0002  2.23e-04     7.35    7.61     365.1   3.65    3.28
+cv_shared_level         5  0.967  0.960  0.0158  5.39e-03     7.49    7.61      36.1   7.23    7.14
+cv_shared_level        10  0.983  0.980  0.0084  2.71e-03     7.40    7.61      61.8   6.18    6.72
+cv_shared_level        20  0.992  0.993  0.0037  1.29e-03     7.54    7.61     119.4   5.97    6.02
+cv_shared_level        50  0.998  0.999  0.0011  4.77e-04     7.83    7.61     226.9   4.54    4.58
+cv_shared_level       100  0.999  1.000  0.0002  2.18e-04     7.54    7.61     349.1   3.49    3.28
+cv_shared_rank          5  0.967  0.960  0.0161  5.25e-03     7.69    7.61      35.9   7.19    7.14
+cv_shared_rank         10  0.984  0.981  0.0078  2.67e-03     7.51    7.61      62.5   6.25    6.72
+cv_shared_rank         20  0.993  0.993  0.0038  1.27e-03     7.66    7.61     121.5   6.07    6.02
+cv_shared_rank         50  0.998  0.999  0.0010  4.72e-04     7.91    7.61     226.9   4.54    4.58
+cv_shared_rank        100  0.999  1.000  0.0002  2.15e-04     7.61    7.61     349.1   3.49    3.28
+cv_shared_rank_xf       5  0.965  0.958  0.0168  5.70e-03     7.08    7.61      33.6   6.72    7.14
+cv_shared_rank_xf      10  0.983  0.980  0.0077  2.72e-03     7.38    7.61      61.9   6.19    6.72
+cv_shared_rank_xf      20  0.992  0.993  0.0036  1.28e-03     7.59    7.61     119.5   5.98    6.02
+cv_shared_rank_xf      50  0.998  0.999  0.0010  4.74e-04     7.89    7.61     231.1   4.62    4.58
+cv_shared_rank_xf     100  0.999  1.000  0.0002  2.16e-04     7.61    7.61     365.1   3.65    3.28
+
+##### E2b: difficulty-only WM (captures seed difficulty, nothing policy-specific)
+
+=== difficulty-only: rho_s=0.6, rho_delta(theory)=0.000 ===
+WM-only: spearman=0.970 pairacc=0.961 regret=0.0176
+method                  k  spear   pacc  regret   diffMSE MSEratio  thMSEr k_eq(acc)   save th_save
+real                    5  0.802  0.837  0.0535  4.10e-02     1.00    1.00       5.0   1.00    1.00
+real                   10  0.889  0.891  0.0353  1.99e-02     1.00    1.00      10.0   1.00    1.00
+real                   20  0.943  0.935  0.0215  9.81e-03     1.00    1.00      20.0   1.00    1.00
+real                   50  0.977  0.972  0.0109  3.62e-03     1.00    1.00      50.0   1.00    1.00
+real                  100  0.990  0.991  0.0051  1.59e-03     1.00    1.00     100.0   1.00    1.00
+ppi_l1                  5  0.733  0.800  0.0662  6.40e-02     0.64    1.00       3.0   0.59    1.00
+ppi_l1                 10  0.843  0.860  0.0454  2.96e-02     0.67    1.00       6.3   0.63    1.00
+ppi_l1                 20  0.914  0.910  0.0333  1.52e-02     0.65    1.00      13.4   0.67    1.00
+ppi_l1                 50  0.965  0.958  0.0168  5.60e-03     0.65    1.00      33.3   0.67    1.00
+ppi_l1                100  0.985  0.983  0.0085  2.52e-03     0.63    1.00      71.7   0.72    1.00
+cv_orac_level           5  0.807  0.840  0.0526  4.06e-02     1.01    1.00       5.2   1.03    1.00
+cv_orac_level          10  0.890  0.893  0.0370  1.93e-02     1.03    1.00      10.3   1.03    1.00
+cv_orac_level          20  0.943  0.935  0.0239  9.78e-03     1.00    1.00      20.1   1.01    1.00
+cv_orac_level          50  0.978  0.974  0.0111  3.60e-03     1.01    1.00      53.0   1.06    1.00
+cv_orac_level         100  0.990  0.991  0.0056  1.63e-03     0.98    1.00     100.3   1.00    1.00
+cv_orac_rank            5  0.807  0.840  0.0526  4.06e-02     1.01    1.00       5.2   1.03    1.00
+cv_orac_rank           10  0.890  0.893  0.0370  1.93e-02     1.03    1.00      10.3   1.03    1.00
+cv_orac_rank           20  0.943  0.935  0.0239  9.78e-03     1.00    1.00      20.1   1.01    1.00
+cv_orac_rank           50  0.978  0.974  0.0111  3.60e-03     1.01    1.00      53.0   1.06    1.00
+cv_orac_rank          100  0.990  0.991  0.0056  1.63e-03     0.98    1.00     100.3   1.00    1.00
+cv_pp_insample          5  0.721  0.794  0.0789  7.40e-02     0.55    1.00       2.8   0.56    1.00
+cv_pp_insample         10  0.858  0.871  0.0449  2.67e-02     0.75    1.00       7.2   0.72    1.00
+cv_pp_insample         20  0.929  0.923  0.0281  1.24e-02     0.79    1.00      16.7   0.83    1.00
+cv_pp_insample         50  0.973  0.968  0.0140  4.41e-03     0.82    1.00      43.0   0.86    1.00
+cv_pp_insample        100  0.988  0.987  0.0068  1.97e-03     0.81    1.00      86.7   0.87    1.00
+cv_pp_crossfit          5  0.498  0.699  0.1685  4.56e+01     0.00    1.00       2.0   0.40    1.00
+cv_pp_crossfit         10  0.830  0.854  0.0521  3.57e-02     0.56    1.00       5.9   0.59    1.00
+cv_pp_crossfit         20  0.922  0.917  0.0289  1.34e-02     0.73    1.00      15.2   0.76    1.00
+cv_pp_crossfit         50  0.972  0.966  0.0142  4.52e-03     0.80    1.00      41.4   0.83    1.00
+cv_pp_crossfit        100  0.988  0.987  0.0066  1.99e-03     0.80    1.00      85.5   0.85    1.00
+cv_shared_level         5  0.779  0.824  0.0590  4.87e-02     0.84    1.00       4.3   0.86    1.00
+cv_shared_level        10  0.876  0.883  0.0404  2.26e-02     0.88    1.00       8.6   0.86    1.00
+cv_shared_level        20  0.933  0.926  0.0276  1.17e-02     0.84    1.00      17.6   0.88    1.00
+cv_shared_level        50  0.974  0.968  0.0134  4.30e-03     0.84    1.00      43.8   0.88    1.00
+cv_shared_level       100  0.988  0.987  0.0068  1.94e-03     0.82    1.00      87.0   0.87    1.00
+cv_shared_rank          5  0.802  0.837  0.0538  4.20e-02     0.98    1.00       5.0   1.01    1.00
+cv_shared_rank         10  0.888  0.891  0.0387  1.96e-02     1.01    1.00      10.0   1.00    1.00
+cv_shared_rank         20  0.943  0.935  0.0238  9.84e-03     1.00    1.00      20.0   1.00    1.00
+cv_shared_rank         50  0.978  0.974  0.0112  3.61e-03     1.00    1.00      53.2   1.06    1.00
+cv_shared_rank        100  0.990  0.991  0.0056  1.63e-03     0.98    1.00     100.2   1.00    1.00
+cv_shared_rank_xf       5  0.793  0.832  0.0564  4.53e-02     0.90    1.00       4.7   0.94    1.00
+cv_shared_rank_xf      10  0.886  0.889  0.0389  2.01e-02     0.99    1.00       9.7   0.97    1.00
+cv_shared_rank_xf      20  0.943  0.934  0.0242  9.90e-03     0.99    1.00      19.9   1.00    1.00
+cv_shared_rank_xf      50  0.978  0.974  0.0114  3.61e-03     1.00    1.00      53.1   1.06    1.00
+cv_shared_rank_xf     100  0.990  0.991  0.0057  1.63e-03     0.98    1.00     100.2   1.00    1.00
+
+##### E3: WM-only is bias-limited; hybrid is not (rho_s=0.9)
+bias_sd=0.00: WM-only spear=1.000 pacc=1.000 regret=0.0002 | hybrid k=20 spear=0.985 pacc=0.984 (mean err +0.0008) | real k=20 pacc=0.936
+bias_sd=0.02: WM-only spear=0.995 pacc=0.997 regret=0.0025 | hybrid k=20 spear=0.985 pacc=0.983 (mean err +0.0002) | real k=20 pacc=0.934
+bias_sd=0.05: WM-only spear=0.968 pacc=0.962 regret=0.0153 | hybrid k=20 spear=0.985 pacc=0.984 (mean err -0.0001) | real k=20 pacc=0.938
+bias_sd=0.10: WM-only spear=0.888 pacc=0.890 regret=0.0386 | hybrid k=20 spear=0.985 pacc=0.983 (mean err +0.0008) | real k=20 pacc=0.936
+bias_sd=0.20: WM-only spear=0.694 pacc=0.781 regret=0.0817 | hybrid k=20 spear=0.985 pacc=0.983 (mean err -0.0009) | real k=20 pacc=0.936
+WM-only with N->inf seeds: error floor = |b_i-b_j| vs gaps; P(pair flip) = Phi(-|gap|/(sqrt2*bias_sd)) per pair
+
+##### E4: CRN-paired vs independent seeds, real-only (pairwise accuracy / diff-MSE)
+k= 10: paired acc=0.892 indep acc=0.838 diffMSE ratio indep/paired=1.95 (theory 1/(1-w)=2.00)
+k= 20: paired acc=0.936 indep acc=0.895 diffMSE ratio indep/paired=1.96 (theory 1/(1-w)=2.00)
+k= 50: paired acc=0.973 indep acc=0.948 diffMSE ratio indep/paired=1.98 (theory 1/(1-w)=2.00)
+k=100: paired acc=0.990 indep acc=0.977 diffMSE ratio indep/paired=1.95 (theory 1/(1-w)=2.00)
+hybrid(lam=0.8) k= 10: shared-L acc=0.939 indep-L acc=0.914 diffMSE ratio=1.53
+hybrid(lam=0.8) k= 20: shared-L acc=0.967 indep-L acc=0.951 diffMSE ratio=1.60
+hybrid(lam=0.8) k= 50: shared-L acc=0.990 indep-L acc=0.981 diffMSE ratio=1.60
+
+##### E6: binary success vs continuous coverage (latent u = m_i + z, success = u > 1.2816, coverage = Phi(u))
+latent rho=0.8: per-seed corr success/success=0.591 (theory (2/pi)asin(r)=0.590 at median), coverage/coverage=0.766, success/imag-coverage=0.578
+   rho_delta: succ/succ=0.475 succ/imagcov=0.455 cov/cov=0.705
+   k= 10 pairacc vs true order: real-succ=0.847 hyb(succ,imag-succ)=0.869 hyb(succ,imag-cov)=0.869 | real-cov=0.886 hyb(cov,imag-cov)=0.926
+   k= 20 pairacc vs true order: real-succ=0.899 hyb(succ,imag-succ)=0.916 hyb(succ,imag-cov)=0.914 | real-cov=0.925 hyb(cov,imag-cov)=0.955
+   k= 50 pairacc vs true order: real-succ=0.949 hyb(succ,imag-succ)=0.959 hyb(succ,imag-cov)=0.958 | real-cov=0.964 hyb(cov,imag-cov)=0.981
+   k=100 pairacc vs true order: real-succ=0.974 hyb(succ,imag-succ)=0.979 hyb(succ,imag-cov)=0.977 | real-cov=0.984 hyb(cov,imag-cov)=0.991
+latent rho=0.9: per-seed corr success/success=0.712 (theory (2/pi)asin(r)=0.713 at median), coverage/coverage=0.879, success/imag-coverage=0.648
+   rho_delta: succ/succ=0.610 succ/imagcov=0.524 cov/cov=0.842
+   k= 10 pairacc vs true order: real-succ=0.847 hyb(succ,imag-succ)=0.886 hyb(succ,imag-cov)=0.874 | real-cov=0.886 hyb(cov,imag-cov)=0.953
+   k= 20 pairacc vs true order: real-succ=0.899 hyb(succ,imag-succ)=0.927 hyb(succ,imag-cov)=0.918 | real-cov=0.928 hyb(cov,imag-cov)=0.971
+   k= 50 pairacc vs true order: real-succ=0.950 hyb(succ,imag-succ)=0.964 hyb(succ,imag-cov)=0.960 | real-cov=0.966 hyb(cov,imag-cov)=0.990
+   k=100 pairacc vs true order: real-succ=0.973 hyb(succ,imag-succ)=0.982 hyb(succ,imag-cov)=0.978 | real-cov=0.983 hyb(cov,imag-cov)=0.996
+latent rho=0.95: per-seed corr success/success=0.798 (theory (2/pi)asin(r)=0.798 at median), coverage/coverage=0.940, success/imag-coverage=0.685
+   rho_delta: succ/succ=0.717 succ/imagcov=0.559 cov/cov=0.918
+   k= 10 pairacc vs true order: real-succ=0.850 hyb(succ,imag-succ)=0.904 hyb(succ,imag-cov)=0.881 | real-cov=0.885 hyb(cov,imag-cov)=0.970
+   k= 20 pairacc vs true order: real-succ=0.900 hyb(succ,imag-succ)=0.939 hyb(succ,imag-cov)=0.922 | real-cov=0.928 hyb(cov,imag-cov)=0.984
+   k= 50 pairacc vs true order: real-succ=0.949 hyb(succ,imag-succ)=0.970 hyb(succ,imag-cov)=0.961 | real-cov=0.967 hyb(cov,imag-cov)=0.995
+   k=100 pairacc vs true order: real-succ=0.973 hyb(succ,imag-succ)=0.984 hyb(succ,imag-cov)=0.980 | real-cov=0.984 hyb(cov,imag-cov)=0.997
+   coverage at k=10: acc=0.887; success needs k~17 for the same accuracy
+   coverage at k=20: acc=0.929; success needs k~34 for the same accuracy
+   coverage at k=50: acc=0.966; success needs k~82 for the same accuracy
+
+##### E5b: stratified seed sampling on the cross-policy WM mean gbar(s) (k strata, 1 seed each)
+rho=0.6 k= 10: real SRS acc=0.891 strat acc=0.893 (diffMSE ratio 1.01, LEVEL MSE ratio 1.32) | hybrid SRS acc=0.912 strat acc=0.913 (diffMSE ratio 1.02)
+rho=0.6 k= 20: real SRS acc=0.936 strat acc=0.934 (diffMSE ratio 0.97, LEVEL MSE ratio 1.41) | hybrid SRS acc=0.952 strat acc=0.949 (diffMSE ratio 0.97)
+rho=0.6 k= 50: real SRS acc=0.973 strat acc=0.973 (diffMSE ratio 1.02, LEVEL MSE ratio 1.43) | hybrid SRS acc=0.981 strat acc=0.982 (diffMSE ratio 1.02)
+rho=0.9 k= 10: real SRS acc=0.889 strat acc=0.894 (diffMSE ratio 1.02, LEVEL MSE ratio 1.98) | hybrid SRS acc=0.965 strat acc=0.964 (diffMSE ratio 0.97)
+rho=0.9 k= 20: real SRS acc=0.936 strat acc=0.936 (diffMSE ratio 1.00, LEVEL MSE ratio 1.72) | hybrid SRS acc=0.983 strat acc=0.983 (diffMSE ratio 1.01)
+rho=0.9 k= 50: real SRS acc=0.973 strat acc=0.974 (diffMSE ratio 0.99, LEVEL MSE ratio 1.69) | hybrid SRS acc=0.997 strat acc=0.996 (diffMSE ratio 0.99)
+
+##### E5a: adaptive allocation (racing on adjacent pairs), equal total real budget P*k
+tight rho_s=0.0 k= 10 (budget 100): uniform: pacc=0.893 spear=0.891 regret=0.0376 top1=0.542 | race_pairs: pacc=0.893 spear=0.891 regret=0.0375 top1=0.538 | elim_top1: pacc=0.872 spear=0.860 regret=0.0326 top1=0.565
+tight rho_s=0.0 k= 20 (budget 200): uniform: pacc=0.935 spear=0.943 regret=0.0215 top1=0.653 | race_pairs: pacc=0.935 spear=0.943 regret=0.0214 top1=0.655 | elim_top1: pacc=0.914 spear=0.918 regret=0.0179 top1=0.692
+tight rho_s=0.0 k= 50 (budget 500): uniform: pacc=0.973 spear=0.977 regret=0.0111 top1=0.768 | race_pairs: pacc=0.973 spear=0.977 regret=0.0111 top1=0.768 | elim_top1: pacc=0.958 spear=0.963 regret=0.0057 top1=0.855
+tight rho_s=0.8 k= 10 (budget 100): uniform: pacc=0.941 spear=0.948 regret=0.0199 top1=0.647 | race_pairs: pacc=0.941 spear=0.948 regret=0.0196 top1=0.650 | elim_top1: pacc=0.920 spear=0.924 regret=0.0155 top1=0.698
+tight rho_s=0.8 k= 20 (budget 200): uniform: pacc=0.966 spear=0.972 regret=0.0140 top1=0.728 | race_pairs: pacc=0.966 spear=0.972 regret=0.0142 top1=0.725 | elim_top1: pacc=0.950 spear=0.957 regret=0.0073 top1=0.832
+tight rho_s=0.8 k= 50 (budget 500): uniform: pacc=0.989 spear=0.989 regret=0.0059 top1=0.840 | race_pairs: pacc=0.990 spear=0.989 regret=0.0057 top1=0.845 | elim_top1: pacc=0.980 spear=0.982 regret=0.0012 top1=0.938
+spread rho_s=0.0 k= 10 (budget 100): uniform: pacc=0.942 spear=0.940 regret=0.0225 top1=0.433 | race_pairs: pacc=0.942 spear=0.940 regret=0.0227 top1=0.430 | elim_top1: pacc=0.929 spear=0.927 regret=0.0188 top1=0.460
+spread rho_s=0.0 k= 20 (budget 200): uniform: pacc=0.962 spear=0.958 regret=0.0173 top1=0.502 | race_pairs: pacc=0.962 spear=0.958 regret=0.0173 top1=0.503 | elim_top1: pacc=0.952 spear=0.952 regret=0.0136 top1=0.517
+spread rho_s=0.0 k= 50 (budget 500): uniform: pacc=0.982 spear=0.976 regret=0.0118 top1=0.563 | race_pairs: pacc=0.982 spear=0.976 regret=0.0117 top1=0.568 | elim_top1: pacc=0.976 spear=0.973 regret=0.0067 top1=0.700
+spread rho_s=0.8 k= 10 (budget 100): uniform: pacc=0.964 spear=0.959 regret=0.0176 top1=0.460 | race_pairs: pacc=0.963 spear=0.958 regret=0.0181 top1=0.457 | elim_top1: pacc=0.954 spear=0.953 regret=0.0145 top1=0.525
+spread rho_s=0.8 k= 20 (budget 200): uniform: pacc=0.979 spear=0.972 regret=0.0118 top1=0.580 | race_pairs: pacc=0.978 spear=0.972 regret=0.0119 top1=0.577 | elim_top1: pacc=0.973 spear=0.969 regret=0.0084 top1=0.640
+spread rho_s=0.8 k= 50 (budget 500): uniform: pacc=0.993 spear=0.986 regret=0.0063 top1=0.662 | race_pairs: pacc=0.993 spear=0.986 regret=0.0065 top1=0.665 | elim_top1: pacc=0.989 spear=0.984 regret=0.0035 top1=0.762
+tight: full-ranking hardness: uniform needs P/min_gap^2 = 4000, gap-adaptive needs sum_i 1/gap_i^2 = 3064 -> ideal gain 1.31x
+spread: full-ranking hardness: uniform needs P/min_gap^2 = 25000, gap-adaptive needs sum_i 1/gap_i^2 = 8311 -> ideal gain 3.01x
+
+##### E7: bootstrap CI coverage for expected ranking metrics at k=20 (hybrid, rho_s=0.8)
+sd across seed-populations of E_L[metric | population] (incl. MC noise of M=200): [0.00308294 0.00475756]  -> ideal 95% CI width ~ [0.01208513 0.01864964]
+cluster : coverage (spearman, pairacc) = [0.98 1.  ], mean width = [0.01295986 0.01904289]   [truth=[0.97329082 0.96783131]]
+naive   : coverage (spearman, pairacc) = [0. 1.], mean width = [0.01993268 0.02252138]   [truth=[0.97329082 0.96783131]]
+
+Total time 370s

@@ -1,0 +1,8 @@
+name: diffusion_pusht_ddpm100
+repo_id: lerobot/diffusion_pusht
+revision: null
+overrides:
+  noise_scheduler_type: DDPM
+  num_inference_steps: 100
+noise_seed: 0
+description: Diffusion Policy (lerobot/diffusion_pusht), stock DDPM sampler, 100 steps.

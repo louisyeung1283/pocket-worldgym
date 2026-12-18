@@ -1,0 +1,21 @@
+data_dir: data/reader_v1
+out: checkpoints/reader_v1
+test_seed_min: 209000
+seed: 0
+model:
+  widths: [24, 48, 96, 160]
+  blocks: 2
+  stem_stride: 1
+  in_frames: 1
+  head_ch: 32
+  hidden: 256
+batch: 128
+steps: 40000
+lr: 1.0e-3
+warmup: 500
+weight_decay: 1.0e-4
+aug_strength: 1.0
+loss_weights: [1, 1, 1, 1, 1, 1]
+val_n: 4000
+log_every: 200
+eval_every: 2000

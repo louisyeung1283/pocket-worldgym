@@ -1,0 +1,8 @@
+name: diff_s_s1_050k
+repo_id: checkpoints/policies/diff_s_s1/step_0050000
+revision: null
+overrides:
+  noise_scheduler_type: DDIM
+  num_inference_steps: 10
+noise_seed: 0
+description: Diffusion trained on the train demo split only (configs/policy_train/diff_s_s1.yaml), step 50000, DDIM 10 steps.

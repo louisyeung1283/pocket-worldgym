@@ -1,0 +1,33 @@
+name: pusht_pert_v2_policy
+out_dir: data/pusht_pert_v2_policy
+exclude_seeds_from: [data/pusht_pert_v1/seeds.npy]
+master_seed: 20261217
+policy_config: configs/policies/vqbet_pusht.yaml
+policy_name: vqbet_pusht
+seed_range: [0, 99999]
+n_episodes: 400
+max_len: 300
+extra_after_success: [10, 20]
+post_success: {hold_action: 0.34, hold_pos: 0.33, policy: 0.33}
+walk_std: 25
+workers: 14
+batch_size: 4
+torch_threads: 1
+
+mix:
+  - source: policy_clean
+    p: 0.4
+  - source: policy_gauss
+    p: 0.45
+    sigmas: [5, 10, 20]
+  - source: policy_randseg
+    p: 0.15
+    n_segments: [1, 2]
+    t0: [5, 150]
+    seg_len: [5, 15]
+    p_point: 0.5
+
+split:
+  seed: 7
+  test_frac: 0.10
+  val_frac: 0.05

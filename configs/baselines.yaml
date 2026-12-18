@@ -1,0 +1,21 @@
+dataset: lerobot/pusht
+
+split_glob: data/__no_split__*.json
+heldout_seed: 0
+heldout_episodes: [0, 2, 4, 5, 7, 12, 20, 21, 28, 35, 41, 45, 57, 58, 96, 115, 121, 127, 155, 156, 159, 165, 166, 167, 170, 186, 194, 197, 199, 201, 203]
+
+samples_per_obs: 4
+stride: 1
+batch_size: 64
+noise_seed_base: 7000000
+common_horizon: 5
+
+race:
+  k: 8
+  q: 0.9
+  top_frac: 0.5
+  eta_min_px: 1.0
+  feature: policy
+  pixel_size: 24
+  exclude_same_episode: true
+  horizon: policy

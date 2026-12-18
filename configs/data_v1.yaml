@@ -1,0 +1,54 @@
+name: pusht_pert_v1
+out_dir: data/pusht_pert_v1
+master_seed: 20261216
+workers: 14
+max_len: 300
+action_low: 0.0
+action_high: 512.0
+
+fit:
+  n_theta: 72
+  refine_iters: 3
+
+sources:
+  exact:
+    reps: 1
+  gauss:
+    sigmas: [5, 10, 20, 40]
+    reps: 1
+    tail_max: 20
+  offset:
+    reps: 1
+    windows_per_100_steps: 2.5
+    window_len: [5, 30]
+    offset_max: 60
+    tail_max: 20
+  randseg:
+    reps: 1
+    n_segments: [1, 3]
+    seg_len: [10, 30]
+    walk_std: 25
+    p_point: 0.5
+    point_margin: 20
+    tail_max: 20
+  scripted:
+    n_episodes: 260
+    seed_range: [0, 99999]
+    length: [150, 300]
+    behind_dist: 90
+    lateral_max: 30
+    push_step: 25
+    replan_every: [5, 15]
+    noise_sigma: 8
+    p_random_step: 0.05
+
+tail:
+  walk_std: 20
+
+split:
+  seed: 7
+  test_frac: 0.10
+  val_frac: 0.05
+
+loader:
+  n_context: 4

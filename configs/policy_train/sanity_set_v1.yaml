@@ -1,0 +1,9 @@
+policies:
+  - configs/policies/sanity/knob_noise00.yaml
+  - configs/policies/sanity/knob_noise05.yaml
+  - configs/policies/sanity/knob_noise10.yaml
+  - configs/policies/sanity/knob_noise20.yaml
+  - configs/policies/sanity/knob_noise40.yaml
+  - configs/policies/sanity/knob_chunk01.yaml
+  - configs/policies/sanity/knob_chunk04.yaml
+  - configs/policies/sanity/knob_chunk15.yaml

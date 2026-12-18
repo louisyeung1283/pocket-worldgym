@@ -1,0 +1,6 @@
+name: vqbet_pusht
+repo_id: lerobot/vqbet_pusht
+revision: null
+overrides: {}
+noise_seed: 0
+description: VQ-BeT (lerobot/vqbet_pusht), stock config (bet_softmax_temperature 0.1).

@@ -1,0 +1,43 @@
+seed: 0
+data:
+  root: data/pusht_pert_v1
+  only_episode: 21
+model:
+  num_steps_conditioning: 4
+  channels:
+  - 64
+  - 64
+  - 64
+  - 64
+  depths:
+  - 2
+  - 2
+  - 2
+  - 2
+  attn_depths:
+  - false
+  - false
+  - false
+  - false
+  cond_channels: 256
+  patch: 2
+  state_head: true
+train:
+  steps: 3000
+  batch: 32
+  lr: 0.0003
+  warmup: 200
+  weight_decay: 0.01
+  ema_decay: 0.999
+  grad_clip: 1.0
+  ctx_noise_max: 0.0
+  state_weight: 0.1
+  logit_normal: true
+  log_every: 250
+  ckpt_every: 3000
+  keep_every: 3000
+  preview_every: 3000
+preview:
+  horizon: 100
+  euler_steps: 2
+name: wm_overfit

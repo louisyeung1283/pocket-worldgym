@@ -1,0 +1,23 @@
+outcomes: [max_coverage, success]
+horizons: [50, 100, 200, 300]
+ks: [5, 10, 20, 50, 100]
+methods: [real, wm, ppi, cv_shared_xf, cv_shared_in, cv_pp_in]
+primary_method: cv_shared_xf
+primary_savings_basis: diff_mse
+significance: {test: ttest, alpha: 0.05, correction: holm}
+n_draws_point: 2000
+bootstrap: {B: 200, M: 200}
+real_grid_points: 30
+seed: 20261216
+paths:
+  real: results/imagined/wm_v2/real.npz
+  imagined: results/imagined/wm_v2/imagined.npz
+  extra_scores: results/baselines/extra_scores_set_v1.json
+  out_dir: results/analysis/wm_v2_baselines
+synthetic:
+  P: 10
+  N: 500
+  m: 4
+  rho: 0.9
+  bias_sd: 0.15
+  out_dir: results/analysis/synthetic

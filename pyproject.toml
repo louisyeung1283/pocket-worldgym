@@ -1,0 +1,38 @@
+[project]
+name = "pocket-worldgym"
+version = "0.1.0"
+description = "A small flow-matching world model of PushT for ranking robot policies"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.11",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+    "imageio",
+    "gym-pusht==0.1.8",
+    "lerobot==0.7.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["pwg*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["third_party", "internal", "data", "checkpoints", "results", "pwg/wm/blocks.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E402", "E501", "E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/sim_estimators.py" = ["B023"]

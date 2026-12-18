@@ -1,0 +1,18 @@
+name: vqbet_s0
+policy:
+  base: lerobot/vqbet_pusht
+  overrides: {}
+data:
+  repo_id: lerobot/pusht
+  split_file: data/pusht_pert_v1/splits.json
+  split: train
+  use_imagenet_stats: true
+train:
+  seed: 0
+  batch: 64
+  steps: 100000
+  amp_bf16: false
+  export_steps: [40000, 70000, 100000]
+  ckpt_every: 2000
+  log_every: 200
+  vram_cap_gb: 3.5

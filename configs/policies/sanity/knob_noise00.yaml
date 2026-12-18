@@ -1,0 +1,9 @@
+name: knob_noise00
+repo_id: checkpoints/policies/diff_m_s0/step_0100000
+revision: null
+overrides:
+  noise_scheduler_type: DDIM
+  num_inference_steps: 10
+noise_seed: 0
+action_noise_sigma: 0
+description: Sanity knob. diff_m_s0_100k (DDIM 10) with Gaussian execution noise sigma=0 px, CRN across sigma.

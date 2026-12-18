@@ -1,0 +1,6 @@
+name: vqbet_s0_040k
+repo_id: checkpoints/policies/vqbet_s0/step_0040000
+revision: null
+overrides: {}
+noise_seed: 0
+description: VQ-BeT trained on the train demo split only (configs/policy_train/vqbet_s0.yaml), step 40000, stock sampler (bet_softmax_temperature 0.1).
