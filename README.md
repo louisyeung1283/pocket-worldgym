@@ -4,7 +4,7 @@ A small action-conditioned world model of the PushT task, used to rank robot pol
 rollouts.
 
 The model is a 4.6M-parameter flow-matching U-Net that predicts the next 96×96 frame from the last four frames
-and actions. It trains on a single 8 GB laptop GPU. A pose reader turns generated frames into block coverage, so
+and actions. A pose reader turns generated frames into block coverage, so
 any policy can be scored inside the model, alone or combined with a handful of real rollouts.
 
 | Pushing the T inside the world model | Real (left) vs. predicted (right), 100 steps open loop |
