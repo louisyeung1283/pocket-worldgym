@@ -534,7 +534,9 @@ def main():
     exp_adaptive(rng)
     exp_bootstrap(rng)
     log(f"\nTotal time {time.time() - t0:.0f}s")
-    with open(os.path.join(HERE, "results_quick.txt" if QUICK else "results.txt"), "w") as f:
+    out_dir = os.path.join(os.path.dirname(HERE), "results")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "sim_estimators_quick.txt" if QUICK else "sim_estimators.txt"), "w") as f:
         f.write("\n".join(OUT))
 
 

@@ -22,9 +22,10 @@ class WMStepper:
     def reset(self, frame, agent_xy):
         from pwg.wm.sampler import frames_to_tensor, norm_xy
 
+        n = self.m.cfg.num_steps_conditioning
         x = frames_to_tensor(frame[None], self.dev)
-        self.win = x.repeat(1, 4, 1, 1)
-        self.acts = torch.from_numpy(norm_xy(np.repeat(np.asarray(agent_xy, np.float32)[None, None], 4, 1))).to(
+        self.win = x.repeat(1, n, 1, 1)
+        self.acts = torch.from_numpy(norm_xy(np.repeat(np.asarray(agent_xy, np.float32)[None, None], n, 1))).to(
             self.dev
         )
         self.frame = frame
@@ -155,17 +156,19 @@ def main():
             run = False
     wall = time.perf_counter() - loop_t0
     pygame.quit()
-    sm = np.array(step_ms[3:] if len(step_ms) > 6 else step_ms)
+    sm = np.array(step_ms[3:] if len(step_ms) > 6 else step_ms, dtype=np.float64)
+    mean_ms = float(sm.mean()) if sm.size else None
+    p95_ms = float(np.quantile(sm, 0.95)) if sm.size else None
     rep = {
         "steps": t,
         "device": dev.type,
         "K": a.k,
         "hz_cap": a.hz,
-        "loop_fps": t / wall,
-        "model_ms_mean": float(sm.mean()),
-        "model_ms_p95": float(np.quantile(sm, 0.95)),
-        "model_only_fps": float(1e3 / sm.mean()),
-        "meets_10hz": bool(1e3 / np.quantile(sm, 0.95) >= 10),
+        "loop_fps": t / max(wall, 1e-9),
+        "model_ms_mean": mean_ms,
+        "model_ms_p95": p95_ms,
+        "model_only_fps": float(1e3 / mean_ms) if mean_ms else None,
+        "meets_10hz": bool(1e3 / p95_ms >= 10) if p95_ms else False,
         "peak_vram_gb": Q.peak_vram_gb(dev),
     }
     print(json.dumps(rep))

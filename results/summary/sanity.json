@@ -123,12 +123,12 @@
         "ties_all_equal": false
       },
       "action_mse (neg)": {
-        "spearman": NaN,
+        "spearman": null,
         "pairwise_acc_sig": 0.0,
         "ties_all_equal": true
       },
       "race_cumdev": {
-        "spearman": NaN,
+        "spearman": null,
         "pairwise_acc_sig": 0.0,
         "ties_all_equal": true
       },
@@ -158,8 +158,8 @@
       },
       "known_order_spearman": {
         "wm": 0.8999999999999998,
-        "action_mse (neg)": NaN,
-        "race_cumdev": NaN,
+        "action_mse (neg)": null,
+        "race_cumdev": null,
         "real_500": 0.8999999999999998
       }
     },

@@ -26,7 +26,7 @@ def peak_vram_gb(dev) -> float | None:
 
 
 def load_wm(ckpt, dev):
-    sd = torch.load(ckpt, map_location="cpu", weights_only=False)
+    sd = torch.load(ckpt, map_location="cpu", weights_only=True)
     m = FlowWorldModel(WMConfig(**sd["cfg"]["model"]))
     m.load_state_dict(sd["ema"])
     return m.to(dev).eval(), {**sd["cfg"], "_step": sd.get("step")}

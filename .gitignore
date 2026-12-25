@@ -5,11 +5,11 @@ __pycache__/
 .venv/
 *.egg-info/
 
-data/
-checkpoints/
-third_party/
-internal/
+/data/
+/checkpoints/
+/third_party/
+/internal/
 
-results/*
-!results/summary/
-!results/sim_estimators.txt
+/results/*
+!/results/summary/
+!/results/sim_estimators.txt

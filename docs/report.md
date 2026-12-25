@@ -53,7 +53,7 @@ Fast, unusual pushes are the main failure case.
 
 Scoring each policy by maximum coverage over a 300-step episode:
 
-| Evaluator | Real rollouts per policy | Spearman | Pairs ordered correctly | Regret |
+| Evaluator | Real rollouts per policy | Spearman | Pairs ordered correctly (all 66) | Regret |
 |---|---:|---:|---:|---:|
 | World model | 0 | 0.937 | 90.9% | 0.000 |
 | RACE-style deviation score | 0 | 0.888 | 87.9% | 0.005 |
@@ -100,12 +100,13 @@ ways and each variant was scored on 200 seeds:
 | k = 15 | 0.874 | 0.861 | 354 | 0.50 |
 
 The world model ranks the eight variants with Spearman 0.95 against the real results and orders every
-significantly different pair correctly. The two rollout-free baselines cannot see execution noise at all, because
-they only compare predicted actions with demonstrations, so they give all five noise levels the same score. They
-also rank the replanning variants the wrong way round: replanning at every step (k = 1) matches the
-demonstrations most closely, yet it performs worst in closed loop. The hybrid estimator gains little over real
-rollouts here (1.1× at 300 steps), because these variants differ mainly through noise that no model can predict
-seed by seed.
+significantly different pair correctly. The two rollout-free baselines cannot see downstream execution noise
+(`action_noise_sigma` is applied at actuation time and not passed to the teacher-forced chunk sampler), so they
+give all five noise levels the same score. They also rank the replanning variants the wrong way round: replanning
+at every step (k = 1) is scored over only its 1-step executed chunk (min(5, k) = 1), which matches the
+demonstrations most closely, yet it performs worst in closed loop. The hybrid estimator (`cv_shared_xf` in
+`results/summary/sanity_ranking_results.csv`) gains little over real rollouts here (1.1× at 300 steps), because
+these variants differ mainly through noise that no model can predict seed by seed.
 
 ### Can long-horizon accuracy be improved cheaply?
 

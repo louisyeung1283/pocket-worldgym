@@ -14,7 +14,7 @@ from pwg.reader.coverage import GOAL, coverage_from_pose  # noqa: E402
 from pwg.wm.model import FlowWorldModel, WMConfig  # noqa: E402
 from pwg.wm.sampler import imagine  # noqa: E402
 
-SMOKE_CKPT = ROOT / "checkpoints/arch_c64_p2/ema_final.pt"
+SMOKE_CKPT = ROOT / "checkpoints/wm_v2/ema_0100000.pt"
 CPU_ENV = {**os.environ, "CUDA_VISIBLE_DEVICES": ""}
 
 

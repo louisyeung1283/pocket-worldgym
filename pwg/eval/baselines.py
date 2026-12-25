@@ -71,6 +71,11 @@ def heldout_episodes(cfg: dict) -> tuple[list[int], str]:
         for key in ("test", "test_episodes"):
             if isinstance(d.get(key), list) and d[key]:
                 return [int(x) for x in d[key]], f"{Path(path).relative_to(ROOT)}:{key}"
+        demo_ids = d.get("demo_ids")
+        if isinstance(demo_ids, dict):
+            held = list(demo_ids.get("val", [])) + list(demo_ids.get("test", []))
+            if held:
+                return sorted(int(x) for x in held), f"{Path(path).relative_to(ROOT)}:demo_ids.val+test"
     return [int(x) for x in cfg["heldout_episodes"]], "configs/baselines.yaml:heldout_episodes"
 
 
@@ -216,6 +221,8 @@ def compute_baselines(
     H_pol = int(sampler.horizon)
     H_race = H_pol if cfg.horizon == "policy" else int(cfg.horizon)
     Hs = {"policy": H_race, "common": min(int(cfg.common_horizon), H_pol)}
+    if H_pol < int(cfg.common_horizon):
+        log(f"  warning: policy horizon H={H_pol} < common_horizon={cfg.common_horizon}; common_h truncated to {H_pol}")
     M = cfg.samples_per_obs
 
     preps, feats = {}, {}
@@ -314,6 +321,7 @@ def compute_baselines(
         "n_episodes": len(per_ep),
         "n_rows": int(len(cat["se_px"])),
         "H_policy": H_pol,
+        "H_common": Hs["common"],
         "action_mse_px": float(cat["se_px"].mean()),
         "action_mse_norm": float(cat["se_norm"].mean()),
         "action_mse_first_px": float(cat["se1_px"].mean()),

@@ -36,7 +36,7 @@ against ground truth from 500 real episodes each. The outcome is maximum coverag
 
 Open-loop rollouts on 213 held-out episodes (2 Euler steps per frame):
 
-| Steps ahead | PSNR (dB) | SSIM | Median block error (px) | Block angle error (°) | Agent error (px) | Coverage error |
+| Steps ahead | Mean PSNR (dB) | Mean SSIM | Median block error (px) | Mean angle error (°) | Mean agent error (px) | Mean max-coverage error |
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | 45.4 | 0.995 | 0.8 | 0.7 | 1.0 | 0.001 |
 | 10 | 39.8 | 0.988 | 0.9 | 4.9 | 2.2 | 0.003 |
@@ -60,6 +60,7 @@ cd pocket-worldgym
 uv venv --python 3.12 && source .venv/bin/activate
 uv pip install -r requirements.lock.txt \
     --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match
+uv pip install -e . --no-deps
 ```
 
 ## Quick start
@@ -94,6 +95,7 @@ python scripts/gen_policy_data.py --config configs/data_v2_policy.yaml
 
 # 2. World model and pose reader
 python scripts/train_wm.py --config configs/wm_v2.yaml
+python -m pwg.reader.data
 python scripts/train_reader.py --config configs/reader_v1.yaml
 
 # 3. World-model accuracy
@@ -160,8 +162,8 @@ play.py       interactive demo
 
 The world-model U-Net is adapted from [DIAMOND](https://github.com/eloialonso/diamond) (MIT). The environment
 is [gym-pusht](https://github.com/huggingface/gym-pusht) and the policies are trained with
-[LeRobot](https://github.com/huggingface/lerobot) (both Apache-2.0). Third-party licences are in
-[THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+[LeRobot](https://github.com/huggingface/lerobot) (both Apache-2.0). Third-party licences for DIAMOND and
+gym-pusht are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
 ## License
 

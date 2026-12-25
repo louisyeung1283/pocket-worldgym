@@ -1,6 +1,7 @@
 """Score evaluators on the sanity-knob set (known-direction degradations of diff_m_s0_100k)."""
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -8,12 +9,19 @@ import yaml
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from pwg.eval import analysis as A  # noqa: E402
+from pwg.eval import estimators as E  # noqa: E402
+from pwg.eval import metrics as M  # noqa: E402
+
 OUT = ROOT / "results/sanity"
 NOISE = ["knob_noise00", "knob_noise05", "knob_noise10", "knob_noise20", "knob_noise40"]
 
 
 def load():
-    names = [Path(p).stem for p in yaml.safe_load(open(ROOT / "configs/policy_train/sanity_set_v1.yaml"))["policies"]]
+    with open(ROOT / "configs/policy_train/sanity_set_v1.yaml") as f:
+        names = [Path(p).stem for p in yaml.safe_load(f)["policies"]]
     real, imag, succ, base = {}, {}, {}, {}
     for n in names:
         with np.load(OUT / "ground_truth" / f"{n}.npz") as z:
@@ -21,7 +29,8 @@ def load():
             succ[n] = z["success"].astype(np.float64) if "success" in z else (real[n] > 0.95).astype(float)
         with np.load(OUT / "imagined" / f"{n}.npz") as z:
             imag[n] = z["coverage"][:, 0].max(-1).astype(np.float64)
-        b = json.load(open(ROOT / "results/baselines" / f"{n}_heldout31.json"))["summary"]
+        with open(ROOT / "results/baselines" / f"{n}_heldout31.json") as f:
+            b = json.load(f)["summary"]
         base[n] = {"action_mse (neg)": -b["action_mse_px_common_h"], "race_cumdev": b["cumdev_score_common_h"]}
     N = min(min(len(v) for v in real.values()), min(len(v) for v in imag.values()))
     return (
@@ -32,26 +41,6 @@ def load():
         base,
         N,
     )
-
-
-def sig_pairs(Y, rng, B=2000):
-    P, N = Y.shape
-    idx = rng.integers(0, N, (B, N))
-    mb = Y[:, idx].mean(-1)
-    out = []
-    for i in range(P):
-        for j in range(i + 1, P):
-            d = mb[i] - mb[j]
-            lo, hi = np.quantile(d, [0.025, 0.975])
-            if lo > 0 or hi < 0:
-                out.append((i, j))
-    return out
-
-
-def pacc(score, truth, pairs):
-    if not pairs:
-        return float("nan")
-    return float(np.mean([np.sign(score[i] - score[j]) == np.sign(truth[i] - truth[j]) for i, j in pairs]))
 
 
 def main():
@@ -65,10 +54,10 @@ def main():
         rows.append(
             {
                 "policy": n,
-                "real_mean_maxcov": r.mean(),
-                "real_ci": [lo, hi],
-                "real_success": succ[n].mean(),
-                "wm_mean_maxcov": g.mean(),
+                "real_mean_maxcov": float(r.mean()),
+                "real_ci": [float(lo), float(hi)],
+                "real_success": float(succ[n].mean()),
+                "wm_mean_maxcov": float(g.mean()),
                 "per_seed_corr": float(np.corrcoef(r, g)[0, 1]),
                 **base[n],
             }
@@ -76,39 +65,45 @@ def main():
     rep = {"n_seeds": N, "variants": rows, "subsets": {}}
     for label, sub in [("noise", NOISE), ("all", names)]:
         ii = [names.index(n) for n in sub]
-        Y = np.stack([real[names[i]] for i in ii])
-        G = np.stack([imag[names[i]] for i in ii])
-        truth = Y.mean(1)
-        pairs = sig_pairs(Y, rng)
-        ev = {"wm": G.mean(1)}
+        Y = np.stack([real[names[i]] for i in ii], axis=1)
+        G = np.stack([imag[names[i]] for i in ii], axis=1)
+        truth = Y.mean(0)
+        sig = M.significant_pairs(Y, alpha=0.05, test="ttest", correction="holm")
+        ev = {"wm": G.mean(0)}
         for k in base[names[0]]:
             ev[k] = np.array([base[names[i]][k] for i in ii])
-        res = {"n_variants": len(ii), "n_sig_pairs": len(pairs), "truth_order": [sub[i] for i in np.argsort(-truth)]}
+        res = {
+            "n_variants": len(ii),
+            "n_sig_pairs": int(sig.sum()),
+            "truth_order": [sub[i] for i in np.argsort(-truth)],
+        }
         for k, s in ev.items():
             res[k] = {
                 "spearman": float(spearmanr(s, truth).correlation),
-                "pairwise_acc_sig": pacc(s, truth, pairs),
+                "pairwise_acc_sig": float(M.pairwise_accuracy(s, truth, sig)[0]),
                 "ties_all_equal": bool(np.ptp(s) < 1e-9),
             }
         for kk in (10, 20, 50):
-            sp, pa, hy_sp, hy_pa = [], [], [], []
-            for _ in range(500):
-                L = rng.choice(N, kk, replace=False)
-                s = Y[:, L].mean(1)
-                h = G.mean(1) + (Y[:, L] - G[:, L]).mean(1)
-                sp.append(spearmanr(s, truth).correlation)
-                pa.append(pacc(s, truth, pairs))
-                hy_sp.append(spearmanr(h, truth).correlation)
-                hy_pa.append(pacc(h, truth, pairs))
-            res[f"real_k{kk}"] = {"spearman": float(np.nanmean(sp)), "pairwise_acc_sig": float(np.nanmean(pa))}
-            res[f"hybrid_k{kk}"] = {"spearman": float(np.nanmean(hy_sp)), "pairwise_acc_sig": float(np.nanmean(hy_pa))}
+            if kk > N:
+                continue
+            L = E.draw_subsets(N, kk, 500, rng)
+            ests = E.estimate_all(Y, G, L, ("real", "cv_shared_xf"))
+            res[f"real_k{kk}"] = {
+                "spearman": float(np.nanmean(M.spearman(ests["real"], truth))),
+                "pairwise_acc_sig": float(np.nanmean(M.pairwise_accuracy(ests["real"], truth, sig))),
+            }
+            res[f"hybrid_k{kk}"] = {
+                "spearman": float(np.nanmean(M.spearman(ests["cv_shared_xf"], truth))),
+                "pairwise_acc_sig": float(np.nanmean(M.pairwise_accuracy(ests["cv_shared_xf"], truth, sig))),
+            }
         if label == "noise":
             known = -np.arange(len(ii))
             res["known_order_spearman"] = {k: float(spearmanr(s, known).correlation) for k, s in ev.items()}
-            res["known_order_spearman"]["real_500"] = float(spearmanr(truth, known).correlation)
+            res["known_order_spearman"][f"real_{N}"] = float(spearmanr(truth, known).correlation)
         rep["subsets"][label] = res
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "sanity.json").write_text(json.dumps(rep, indent=2, default=float))
+    clean_rep = A._jsonable(rep)
+    (OUT / "sanity.json").write_text(json.dumps(clean_rep, indent=2, allow_nan=False) + "\n")
     with open(OUT / "sanity.csv", "w") as f:
         f.write(
             "policy,real_mean_maxcov,real_lo,real_hi,real_success,wm_mean_maxcov,per_seed_corr,action_mse_neg,race_cumdev\n"
@@ -118,7 +113,7 @@ def main():
                 f"{r['policy']},{r['real_mean_maxcov']:.4f},{r['real_ci'][0]:.4f},{r['real_ci'][1]:.4f},{r['real_success']:.3f},"
                 f"{r['wm_mean_maxcov']:.4f},{r['per_seed_corr']:.3f},{r['action_mse (neg)']:.2f},{r['race_cumdev']:.4f}\n"
             )
-    print(json.dumps(rep, indent=1, default=float))
+    print(json.dumps(clean_rep, indent=1, allow_nan=False))
 
 
 if __name__ == "__main__":

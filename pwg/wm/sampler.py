@@ -167,6 +167,8 @@ def rollout_open_loop(model, sampler, path, dev="cuda", steps=50, euler_steps=2,
         e = sampler.episode(j)
         L = len(e["action"])
         start = n - 1 if t0 is None else t0
+        if start < n - 1:
+            raise ValueError(f"t0 ({start}) must be >= n_ctx - 1 ({n - 1})")
         T = min(steps, L - start)
         ctx = e["frames"][start - n + 1 : start + 1][None]
         ctx_a = e["action"][start - n + 1 : start][None]

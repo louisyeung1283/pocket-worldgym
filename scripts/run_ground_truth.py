@@ -87,14 +87,14 @@ def main():
             done_n = 0
             if part.exists():
                 with np.load(part) as z:
-                    if list(z["seeds"]) == seeds:
+                    if list(z["seeds"]) == seeds and z["coverage"].shape[1] == H:
                         done_n = int(z["done_n"])
                         cov[:done_n], succ[:done_n], dstep[:done_n] = (
                             z["coverage"][:done_n],
                             z["success"][:done_n],
                             z["done_step"][:done_n],
                         )
-                    print(f"[gt] {cfg.name}: resuming at episode {done_n}", flush=True)
+                        print(f"[gt] {cfg.name}: resuming at episode {done_n}", flush=True)
             timers = {"policy": 0.0, "env": 0.0, "steps": 0}
             start = time.time()
             while done_n < n:

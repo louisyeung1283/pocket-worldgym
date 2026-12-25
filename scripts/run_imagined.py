@@ -37,12 +37,15 @@ def row_noise(seeds, m, t, shape):
 def wm_step(model, win, acts, x0, K):
     x = x0
     b = x.shape[0]
+    c = model.cfg.img_channels
     state = None
     for i in range(K):
         t = torch.full((b,), i / K, device=x.device, dtype=x.dtype)
         v, s = model(x, t, win, acts)
         state = s if state is None else state
         x = x + v / K
+    if model.cfg.predict_delta:
+        x = win[:, -c:] + 2 * x
     return x.clamp(-1, 1), state
 
 
@@ -96,7 +99,8 @@ def rollout(model, reader, pol, seeds, m, H, K, dev, n_ctx):
 
 def combine(args):
     names = [yaml.safe_load((ROOT / p).read_text())["name"] for p in load_set(args.set)]
-    rd, idir = Path(args.real_dir), Path(args.imag_dir)
+    rd = Path(args.real_dir)
+    idir = Path(args.imag_dir or ROOT / "results/imagined" / Path(args.ckpt).parent.name)
     real = [np.load(rd / f"{n}.npz") for n in names]
     imag = [np.load(idir / f"{n}.npz") for n in names]
     n = min(min(len(r["seeds"]) for r in real), min(len(i["seeds"]) for i in imag))
@@ -127,6 +131,7 @@ def main():
     ap.add_argument("--max-steps", type=int, default=300)
     ap.add_argument("--batch-seeds", type=int, default=50)
     ap.add_argument("--noise-seed", type=int, default=0)
+    ap.add_argument("--device", default="cuda", choices=["cuda", "cpu"])
     ap.add_argument("--only", nargs="*", default=None)
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--combine", action="store_true")
@@ -140,7 +145,7 @@ def main():
     from pwg.policies import PolicyConfig, load_policy
     from pwg.reader.model import load_reader
 
-    dev = torch.device("cuda")
+    dev = torch.device(args.device)
     model, _ = load_wm(ROOT / args.ckpt, dev)
     reader = load_reader(ROOT / args.reader, dev)
     seeds_all = [int(s) for s in yaml.safe_load((ROOT / args.seeds_config).read_text())["eval_seeds"]]
@@ -154,11 +159,21 @@ def main():
         if args.only and cfg.name not in args.only:
             continue
         f = out / f"{cfg.name}.npz"
-        if f.exists() and len(np.load(f)["seeds"]) >= len(seeds):
-            print(f"[imag] {cfg.name}: done", flush=True)
-            continue
-        torch.cuda.reset_peak_memory_stats()
-        pol = load_policy(cfg, device="cuda")
+        if f.exists():
+            with np.load(f) as z:
+                same_cfg = (
+                    len(z["seeds"]) >= len(seeds)
+                    and np.array_equal(z["seeds"][: len(seeds)], seeds)
+                    and int(z["m"]) == args.m
+                    and int(z["K"]) == args.K
+                    and z["coverage"].shape[-1] >= args.max_steps
+                )
+            if same_cfg:
+                print(f"[imag] {cfg.name}: done", flush=True)
+                continue
+        if dev.type == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        pol = load_policy(cfg, device=args.device)
         start = time.time()
         covs = []
         for b in range(0, len(seeds), args.batch_seeds):
@@ -174,7 +189,7 @@ def main():
         cov = np.concatenate(covs)
         np.savez_compressed(f, coverage=cov, seeds=np.asarray(seeds, np.int64), m=args.m, K=args.K)
         end = time.time()
-        peak = torch.cuda.max_memory_allocated() / 1024**3
+        peak = torch.cuda.max_memory_allocated() / 1024**3 if dev.type == "cuda" else 0.0
         (out / f"{cfg.name}.json").write_text(
             json.dumps(
                 {

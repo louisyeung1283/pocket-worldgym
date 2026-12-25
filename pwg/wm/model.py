@@ -62,7 +62,8 @@ class FlowWorldModel(nn.Module):
             self.state_head = None
 
     def forward(self, x_t: Tensor, t: Tensor, obs: Tensor, act: Tensor):
-        cond = self.cond_proj(self.time_emb(t) + self.act_emb(act))
+        act_emb = self.act_emb(act)
+        cond = self.cond_proj(self.time_emb(t) + act_emb)
         x = torch.cat((obs, x_t), dim=1)
         if self.cfg.action_maps:
             x = torch.cat(
@@ -78,7 +79,7 @@ class FlowWorldModel(nn.Module):
         state = None
         if self.state_head is not None:
             feat = d_outputs[-1][-1].mean(dim=(2, 3))
-            state = self.state_head(torch.cat((feat, self.act_emb(act)), dim=1))
+            state = self.state_head(torch.cat((feat, act_emb), dim=1))
         return v, state
 
 

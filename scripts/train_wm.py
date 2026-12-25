@@ -63,7 +63,7 @@ def ema_update(ema: torch.nn.Module, model: torch.nn.Module, decay: float):
         pe.lerp_(pm.detach(), 1 - decay)
 
 
-def save_ckpt(path: Path, step, model, ema, opt, sched, cfg, rng_state):
+def save_ckpt(path: Path, step, model, ema, opt, sched, cfg, rng_state, dev="cuda"):
     tmp = path.with_suffix(".tmp")
     torch.save(
         {
@@ -74,6 +74,8 @@ def save_ckpt(path: Path, step, model, ema, opt, sched, cfg, rng_state):
             "sched": sched.state_dict(),
             "cfg": cfg,
             "rng": rng_state,
+            "torch_rng": torch.get_rng_state(),
+            "cuda_rng": torch.cuda.get_rng_state() if dev == "cuda" else None,
         },
         tmp,
     )
@@ -125,17 +127,18 @@ def main():
         betas=(0.9, 0.99),
         fused=(dev == "cuda"),
     )
-    warm = T.get("warmup", 1000)
+    warm = max(int(T.get("warmup", 1000)), 1)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / warm) * (0.5 * (1 + math.cos(math.pi * min(1.0, s / total))) * 0.9 + 0.1)
     )
     step = 0
     ck = out / "last.pt"
     if T.get("init_from") and not ck.exists():
-        sd = torch.load(ROOT / T["init_from"], map_location=dev, weights_only=False)
+        sd = torch.load(ROOT / T["init_from"], map_location=dev, weights_only=True)
         model.load_state_dict(sd["ema"])
         ema.load_state_dict(sd["ema"])
         print(f"initialised from {T['init_from']} (ema weights)")
+    ro_rng = np.random.default_rng(C["seed"] + 1)
     if ck.exists():
         sd = torch.load(ck, map_location=dev, weights_only=False)
         model.load_state_dict(sd["model"])
@@ -143,8 +146,16 @@ def main():
         opt.load_state_dict(sd["opt"])
         sched.load_state_dict(sd["sched"])
         step = sd["step"]
-        np_rng.bit_generator.state = sd["rng"]
-        np_rng.integers(1 << 62, size=step % 997)
+        rng_saved = sd.get("rng")
+        if isinstance(rng_saved, dict) and "ro" in rng_saved:
+            np_rng.bit_generator.state = rng_saved["np"]
+            ro_rng.bit_generator.state = rng_saved["ro"]
+        elif rng_saved is not None:
+            np_rng.bit_generator.state = rng_saved
+        if sd.get("torch_rng") is not None:
+            torch.set_rng_state(sd["torch_rng"].cpu())
+        if dev == "cuda" and sd.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state(sd["cuda_rng"].cpu())
         print(f"resumed from step {step}")
     n_params = count_params(model)
     print(f"{name}: {n_params / 1e6:.2f}M params, {len(sampler)} train windows, total steps {total}", flush=True)
@@ -159,12 +170,18 @@ def main():
 
     RO = T.get("rollout")
     B_ro = int(round(B * RO["frac"])) if RO else 0
-    ro_rng = np.random.default_rng(C["seed"] + 1)
+    prod_seed = int(np_rng.integers(1 << 62)) if step == 0 else [int(C["seed"]), int(step)]
 
     def producer():
-        r = np.random.default_rng(np_rng.integers(1 << 62))
+        r = np.random.default_rng(prod_seed)
         while not stop.is_set():
-            q.put((sampler.sample(B - B_ro, r), sampler.sample_seq(B_ro, r, RO["R"]) if B_ro else None))
+            item = (sampler.sample(B - B_ro, r), sampler.sample_seq(B_ro, r, RO["R"]) if B_ro else None)
+            while not stop.is_set():
+                try:
+                    q.put(item, timeout=1.0)
+                    break
+                except queue.Full:
+                    pass
 
     threading.Thread(target=producer, daemon=True).start()
     log_f = (out / "train_log.jsonl").open("a")
@@ -173,88 +190,105 @@ def main():
     if dev == "cuda":
         torch.cuda.reset_peak_memory_stats()
 
-    while step < total:
-        if args.max_minutes and (time.time() - t_start) > args.max_minutes * 60:
-            save_ckpt(ck, step, model, ema, opt, sched, C, np_rng.bit_generator.state)
-            break
-        b, bro = q.get()
-        obs, act, nxt, st = to_model_inputs(b, dev, T.get("ctx_noise_max", 0.0))
-        with torch.autocast("cuda" if dev == "cuda" else "cpu", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-            loss, logs = flow_matching_loss(
-                model,
-                obs,
-                act,
-                nxt,
-                st,
-                logit_normal=T.get("logit_normal", True),
-                state_weight=T.get("state_weight", 0.1),
-            )
-        if bro is not None:
-            ro, ra, rn, rs, r = rollout_batch(
-                model, bro, dev, RO["R"], RO.get("K", 2), T.get("ctx_noise_max", 0.0), ro_rng
-            )
+    def _rng_bundle():
+        return {"np": np_rng.bit_generator.state, "ro": ro_rng.bit_generator.state}
+
+    try:
+        while step < total:
+            if args.max_minutes and (time.time() - t_start) > args.max_minutes * 60:
+                save_ckpt(ck, step, model, ema, opt, sched, C, _rng_bundle(), dev)
+                break
+            b, bro = q.get()
+            obs, act, nxt, st = to_model_inputs(b, dev, T.get("ctx_noise_max", 0.0))
             with torch.autocast("cuda" if dev == "cuda" else "cpu", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-                l2, lg2 = flow_matching_loss(
+                loss, logs = flow_matching_loss(
                     model,
-                    ro,
-                    ra,
-                    rn,
-                    rs,
+                    obs,
+                    act,
+                    nxt,
+                    st,
                     logit_normal=T.get("logit_normal", True),
                     state_weight=T.get("state_weight", 0.1),
                 )
-            f = B_ro / B
-            loss = (1 - f) * loss + f * l2
-            logs["loss_ro"] = lg2["loss_img"]
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), T.get("grad_clip", 1.0))
-        opt.step()
-        sched.step()
-        step += 1
-        ema_update(ema, model, T.get("ema_decay", 0.999) if step > warm else 0.0)
-        if step % T.get("log_every", 500) == 0:
-            now = time.time()
-            rec = {
-                "step": step,
-                "loss": loss.item(),
-                **{k: v.item() for k, v in logs.items()},
-                "grad_norm": gn.item(),
-                "lr": sched.get_last_lr()[0],
-                "steps_per_s": T.get("log_every", 500) / (now - t_last),
-                "peak_vram_gb": torch.cuda.max_memory_allocated() / 1024**3 if dev == "cuda" else 0,
-            }
-            if val_sampler is not None:
-                with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-                    vb = val_sampler.sample(B, np.random.default_rng(0))
-                    vo, va, vn, vs = to_model_inputs(vb, dev)
-                    torch.manual_seed(0)
-                    vl, vlogs = flow_matching_loss(ema, vo, va, vn, vs)
-                rec["val_loss_img"] = vlogs["loss_img"].item()
-                rec["val_loss_state"] = vlogs.get("loss_state", torch.tensor(0.0)).item()
-            print(json.dumps(rec), flush=True)
-            log_f.write(json.dumps(rec) + "\n")
-            log_f.flush()
-            t_last = now
-        if step % T.get("ckpt_every", 5000) == 0 or step == total:
-            save_ckpt(ck, step, model, ema, opt, sched, C, np_rng.bit_generator.state)
-            if step % T.get("keep_every", 25000) == 0 or step == total:
-                torch.save({"step": step, "ema": ema.state_dict(), "cfg": C}, out / f"ema_{step:07d}.pt")
-        if step % T.get("preview_every", 10000) == 0 or step == total:
-            ps = val_sampler or sampler
-            try:
-                rollout_open_loop(
-                    ema,
-                    ps,
-                    out / "previews" / f"step_{step:07d}.gif",
-                    dev=dev,
-                    steps=C.get("preview", {}).get("horizon", 50),
-                    euler_steps=C.get("preview", {}).get("euler_steps", 2),
+            if bro is not None:
+                ro, ra, rn, rs, r = rollout_batch(
+                    model, bro, dev, RO["R"], RO.get("K", 2), T.get("ctx_noise_max", 0.0), ro_rng
                 )
-            except Exception as e:
-                print(f"preview failed: {e!r}", flush=True)
-
-    stop.set()
+                with torch.autocast("cuda" if dev == "cuda" else "cpu", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                    l2, lg2 = flow_matching_loss(
+                        model,
+                        ro,
+                        ra,
+                        rn,
+                        rs,
+                        logit_normal=T.get("logit_normal", True),
+                        state_weight=T.get("state_weight", 0.1),
+                    )
+                f = B_ro / B
+                loss = (1 - f) * loss + f * l2
+                logs["loss_ro"] = lg2["loss_img"]
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            gn = torch.nn.utils.clip_grad_norm_(model.parameters(), T.get("grad_clip", 1.0))
+            opt.step()
+            sched.step()
+            step += 1
+            ema_update(ema, model, T.get("ema_decay", 0.999) if step > warm else 0.0)
+            if step % T.get("log_every", 500) == 0:
+                now = time.time()
+                rec = {
+                    "step": step,
+                    "loss": loss.item(),
+                    **{k: v.item() for k, v in logs.items()},
+                    "grad_norm": gn.item(),
+                    "lr": sched.get_last_lr()[0],
+                    "steps_per_s": T.get("log_every", 500) / (now - t_last),
+                    "peak_vram_gb": torch.cuda.max_memory_allocated() / 1024**3 if dev == "cuda" else 0,
+                }
+                if val_sampler is not None:
+                    with (
+                        torch.random.fork_rng(devices=[torch.cuda.current_device()] if dev == "cuda" else []),
+                        torch.no_grad(),
+                        torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")),
+                    ):
+                        vb = val_sampler.sample(B, np.random.default_rng(0))
+                        vo, va, vn, vs = to_model_inputs(vb, dev)
+                        torch.manual_seed(0)
+                        vl, vlogs = flow_matching_loss(
+                            ema,
+                            vo,
+                            va,
+                            vn,
+                            vs,
+                            logit_normal=T.get("logit_normal", True),
+                            state_weight=T.get("state_weight", 0.1),
+                        )
+                    rec["val_loss_img"] = vlogs["loss_img"].item()
+                    rec["val_loss_state"] = vlogs.get("loss_state", torch.tensor(0.0)).item()
+                print(json.dumps(rec), flush=True)
+                log_f.write(json.dumps(rec) + "\n")
+                log_f.flush()
+                t_last = now
+            if step % T.get("ckpt_every", 5000) == 0 or step == total:
+                save_ckpt(ck, step, model, ema, opt, sched, C, _rng_bundle(), dev)
+                if step % T.get("keep_every", 25000) == 0 or step == total:
+                    torch.save({"step": step, "ema": ema.state_dict(), "cfg": C}, out / f"ema_{step:07d}.pt")
+            if step % T.get("preview_every", 10000) == 0 or step == total:
+                ps = val_sampler or sampler
+                try:
+                    rollout_open_loop(
+                        ema,
+                        ps,
+                        out / "previews" / f"step_{step:07d}.gif",
+                        dev=dev,
+                        steps=C.get("preview", {}).get("horizon", 50),
+                        euler_steps=C.get("preview", {}).get("euler_steps", 2),
+                    )
+                except Exception as e:
+                    print(f"preview failed: {e!r}", flush=True)
+    finally:
+        stop.set()
+        log_f.close()
     end = time.time()
     peak = torch.cuda.max_memory_allocated() / 1024**3 if dev == "cuda" else 0.0
     summary = {"name": name, "params": n_params, "steps": step, "wall_h": (end - t_start) / 3600, "peak_vram_gb": peak}
