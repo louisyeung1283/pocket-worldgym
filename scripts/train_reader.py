@@ -81,7 +81,7 @@ def main():
     model = PoseReader(cfg).to(dev)
     print(f"params {count_params(model) / 1e6:.3f}M  train {len(tr_idx)}  val {len(va_idx)}", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=C["lr"], weight_decay=C["weight_decay"])
-    steps, warm = C["steps"], C.get("warmup", 500)
+    steps, warm = C["steps"], max(int(C.get("warmup", 500)), 1)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(s, steps) / steps))
     )
@@ -113,7 +113,7 @@ def main():
             tl, ts = 0.0, time.time()
         if step % C["eval_every"] == 0 or step == steps:
             m = pose_metrics(predict_states(model, va_frames, dev), va_states)
-            score = m["all"]["coverage_abs_mean"] + m["near_goal_cov>=0.8"]["coverage_abs_mean"]
+            score = m["all"]["coverage_abs_mean"] + m["near_goal_cov>=0.8"].get("coverage_abs_mean", 0.0)
             rec = {
                 "step": step,
                 "time_s": time.time() - t0,

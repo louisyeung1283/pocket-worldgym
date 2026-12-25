@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "pocket-worldgym"
 version = "0.1.0"
@@ -9,9 +13,18 @@ dependencies = [
     "torch>=2.11",
     "numpy",
     "scipy",
+    "pandas",
+    "pyarrow",
     "pyyaml",
     "matplotlib",
     "imageio",
+    "shapely",
+    "scikit-image",
+    "opencv-python-headless",
+    "pygame",
+    "av",
+    "huggingface-hub",
+    "gymnasium",
     "gym-pusht==0.1.8",
     "lerobot==0.7.1",
 ]
@@ -28,7 +41,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["third_party", "internal", "data", "checkpoints", "results", "pwg/wm/blocks.py"]
+extend-exclude = ["third_party/**", "internal/**", "data/**", "checkpoints/**", "results/**", "pwg/wm/blocks.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

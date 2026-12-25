@@ -16,11 +16,17 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import train_policy as tp  # noqa: E402
 
 CFG = ROOT / "configs" / "policy_train" / "diff_s_s1.yaml"
-SPLITS = json.loads((ROOT / "data" / "pusht_pert_v1" / "splits.json").read_text())["demo_ids"]
+SPLITS_PATH = ROOT / "data" / "pusht_pert_v1" / "splits.json"
+
+
+def _splits():
+    return json.loads(SPLITS_PATH.read_text())["demo_ids"]
 
 
 @pytest.fixture(scope="module")
 def built():
+    if not SPLITS_PATH.exists():
+        pytest.skip("data/pusht_pert_v1/splits.json not generated")
     C = tp.load_cfg(CFG)
     pcfg = tp.make_policy_cfg(C, "cpu")
     ds = tp.build_dataset(C, pcfg, frame_cache=False)
@@ -29,11 +35,12 @@ def built():
 
 def test_train_split_excludes_heldout(built):
     _, _, ds = built
+    splits = _splits()
     eps = set(int(e) for e in ds.hf_dataset["episode_index"])
-    assert eps == set(SPLITS["train"]) and sorted(ds.episodes) == sorted(SPLITS["train"])
-    assert not eps & (set(SPLITS["val"]) | set(SPLITS["test"]))
+    assert eps == set(splits["train"]) and sorted(ds.episodes) == sorted(splits["train"])
+    assert not eps & (set(splits["val"]) | set(splits["test"]))
     lengths = np.asarray(ds.meta.episodes["length"])
-    assert len(ds) == int(lengths[SPLITS["train"]].sum())
+    assert len(ds) == int(lengths[splits["train"]].sum())
 
 
 def test_stats_use_train_frames_only(built):
@@ -71,7 +78,9 @@ def test_frame_cache_matches_pyav_decode(built):
         assert torch.equal(a["observation.image_is_pad"], b["observation.image_is_pad"])
 
 
+@pytest.mark.skipif(not SPLITS_PATH.exists(), reason="data/pusht_pert_v1/splits.json not generated")
 def test_two_steps_export_and_load(tmp_path):
+    splits = _splits()
     C = yaml.safe_load(CFG.read_text())
     C["name"] = "t_smoke"
     C["train"].update(steps=2, export_steps=[2], ckpt_every=2, log_every=1)
@@ -98,7 +107,7 @@ def test_two_steps_export_and_load(tmp_path):
     out = tmp_path / "ck" / "t_smoke"
     log = [json.loads(line) for line in (out / "train_log.jsonl").read_text().splitlines()]
     assert [x["step"] for x in log] == [1, 2] and all(np.isfinite(x["loss"]) for x in log)
-    assert json.loads((out / "train_episodes.json").read_text()) == sorted(SPLITS["train"])
+    assert json.loads((out / "train_episodes.json").read_text()) == sorted(splits["train"])
     assert (out / "resume.pt").exists()
 
     from pwg.policies import load_policy

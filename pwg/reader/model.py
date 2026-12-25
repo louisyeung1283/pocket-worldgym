@@ -198,7 +198,7 @@ def pose_metrics(pred_states, true_states, near_goal: float = 0.8) -> dict:
 
 
 def load_reader(ckpt, device="cpu") -> PoseReader:
-    ck = torch.load(ckpt, map_location="cpu", weights_only=False)
+    ck = torch.load(ckpt, map_location="cpu", weights_only=True)
     m = PoseReader(ReaderConfig(**ck["cfg"]))
     m.load_state_dict(ck["model"])
     return m.to(device).eval()

@@ -178,7 +178,7 @@ def main():
     cfg = yaml.safe_load(Path(args.config).read_text())
     out = Path(args.out) if args.out else ROOT / cfg["out_dir"]
     out.mkdir(parents=True, exist_ok=True)
-    workers = args.workers or cfg["workers"]
+    workers = args.workers or min(int(cfg["workers"]), os.cpu_count() or 1)
     ids = [int(x) for x in args.demo_ids.split(",")] if args.demo_ids else None
     (out / "config_used.yaml").write_text(yaml.safe_dump(cfg))
     if args.stage in ("fit", "all"):

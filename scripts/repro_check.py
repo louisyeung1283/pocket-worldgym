@@ -32,9 +32,17 @@ def main():
     py = sys.executable
     rep = {"python": py}
     if not a.skip_tests:
-        bt = tempfile.mkdtemp(prefix="pwg_pytest_", dir=ROOT / "results")
-        out = run([py, "-m", "pytest", "-q", "tests", "-p", "no:cacheprovider", "--basetemp", bt])
-        rep["tests"] = out.strip().splitlines()[-1]
+        with tempfile.TemporaryDirectory(prefix="pwg_pytest_", dir=ROOT / "results") as bt:
+            out = run([py, "-m", "pytest", "-q", "tests", "-p", "no:cacheprovider", "--basetemp", bt])
+            rep["tests"] = out.strip().splitlines()[-1]
+    gt_ref = ROOT / "results/ground_truth" / f"{a.policy}.npz"
+    imag_ref = ROOT / "results/imagined/wm_v2" / f"{a.policy}.npz"
+    missing = [str(p.relative_to(ROOT)) for p in (gt_ref, imag_ref) if not p.exists()]
+    if missing:
+        raise SystemExit(
+            f"reference rollout files not found: {', '.join(missing)}. "
+            "Run scripts/run_ground_truth.py and scripts/run_imagined.py first."
+        )
     with tempfile.TemporaryDirectory(dir=ROOT / "results") as td:
         run(
             [
@@ -81,14 +89,15 @@ def main():
             ]
         )
         with np.load(Path(td) / "imag" / f"{a.policy}.npz") as z:
-            new = z["coverage"][:, 0]
-        with np.load(ROOT / "results/imagined/wm_v2" / f"{a.policy}.npz") as z:
-            old = z["coverage"][: a.n_imag, 0]
+            new = z["coverage"]
+        with np.load(imag_ref) as z:
+            old = z["coverage"][: a.n_imag, : new.shape[1]]
         rep["imagined"] = {
             "episodes": a.n_imag,
+            "m": int(new.shape[1]),
             "max_abs_cov_diff": float(np.abs(new - old).max()),
-            "max_cov_new": new.max(1).round(4).tolist(),
-            "max_cov_stored": old.max(1).round(4).tolist(),
+            "max_cov_new": new[:, 0].max(1).round(4).tolist(),
+            "max_cov_stored": old[:, 0].max(1).round(4).tolist(),
         }
     out = ROOT / "results" / "repro_check.json"
     out.write_text(json.dumps(rep, indent=2))

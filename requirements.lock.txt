@@ -47,7 +47,6 @@ mypy-extensions==1.2.0
 networkx==3.7
 numpy==2.5.5
 opencv-python-headless==4.14.0.94
-opencv-python==4.14.0.94
 packaging==26.4
 pandas==3.1.2
 pillow==13.0.0
@@ -55,7 +54,6 @@ pluggy==1.7.0
 psutil==7.2.2
 pyarrow==26.0.1
 pycparser==3.12
-pygame-ce==2.5.8
 pygame==2.6.1
 pygments==2.21.0
 pymunk==6.11.1

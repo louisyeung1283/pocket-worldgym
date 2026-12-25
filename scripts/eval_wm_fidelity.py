@@ -143,7 +143,10 @@ def summarize_ol(seed_metrics, floor, eps, hs):
             d = {}
             for k in seed_metrics[0]:
                 v = np.stack([s[k][:, h - 1] for s in seed_metrics])[:, gm]
-                d[k] = Q.mean_sd(np.nanmean(v, 0) if np.isfinite(v).any() else v[0])
+                m_ep = np.nanmean(v, 0) if np.isfinite(v).any() else v[0]
+                d[k] = Q.mean_sd(m_ep)
+                fin = m_ep[np.isfinite(m_ep)]
+                d[k]["median"] = float(np.median(fin)) if fin.size else None
                 d[k]["seed_sd"] = float(np.nanmean(v.std(0))) if v.shape[0] > 1 and np.isfinite(v).any() else None
             for k in floor:
                 d[k] = Q.mean_sd(floor[k][gm, h - 1])

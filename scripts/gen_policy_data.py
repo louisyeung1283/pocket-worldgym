@@ -31,6 +31,8 @@ def main():
     for k in ("n_episodes", "workers", "batch_size", "torch_threads"):
         if getattr(args, k) is not None:
             cfg[k] = getattr(args, k)
+    if args.workers is None:
+        cfg["workers"] = min(int(cfg["workers"]), os.cpu_count() or 1)
     out = Path(args.out) if args.out else ROOT / cfg["out_dir"]
     out.mkdir(parents=True, exist_ok=True)
 

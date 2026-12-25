@@ -37,7 +37,7 @@ def pairwise_accuracy(est, gt, sig=None) -> np.ndarray:
     if sig is None:
         sig = dg != 0
     sig = np.broadcast_to(np.asarray(sig, bool), de.shape)
-    corr = (np.sign(de) == np.sign(dg)) * 1.0 + 0.5 * (de == 0)
+    corr = np.where(de == 0, 0.5, (np.sign(de) == np.sign(dg)).astype(float))
     n = sig.sum(1)
     return np.where(n > 0, (corr * sig).sum(1) / np.maximum(n, 1), np.nan)
 

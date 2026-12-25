@@ -190,8 +190,12 @@ class PolicyWrapper:
         return action
 
     def to(self, device: str) -> PolicyWrapper:
-        """Move the model (e.g."""
+        """Move the policy and its preprocessor device step to ``device``."""
         self.policy.to(device)
+        self.device = device
+        for step in getattr(self.pre, "steps", ()):
+            if hasattr(step, "device"):
+                step.device = device
         return self
 
 

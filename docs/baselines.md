@@ -26,12 +26,15 @@ Both scores use the same samples.
 - **Observations.** The demo's own frames $t - n_\text{obs} + 1, \dots, t$ (teacher forcing); the first frame is
   repeated at the start of an episode.
 - **Sampler.** Chunks are drawn through the same preprocessor, action generator and postprocessor as in closed-loop
-  rollouts, with the policy's own sampler, step count and noise. Each (episode, $t$, sample) row has its own noise
-  seed. A test checks that the teacher-forced chunk equals the actions the rollout wrapper returns for the same
-  observation and seed.
+  rollouts, with the policy's own sampler and internal sampling noise (excluding downstream execution noise
+  `action_noise_sigma`, which is applied at actuation time in `PolicyWrapper.act`). Each (episode, $t$, sample) row
+  has its own noise seed. A test checks that for zero execution noise the teacher-forced chunk equals the actions
+  the rollout wrapper returns for the same observation and seed.
 - **Chunk.** The executed chunk ($H = 8$ for diffusion, $H = 5$ for VQ-BeT) is compared with demo actions
   $a_t, \dots, a_{t+H-1}$. Because $H$ differs across policies, every score is also reported at a common horizon
-  of 5 steps; the `_common_h` values are used for cross-policy comparison.
+  of $\min(5, H)$ steps (`H_common`); the `_common_h` values are used for cross-policy comparison. Note that when
+  a policy's executed chunk is shorter than 5 (e.g. `knob_chunk01`, `knob_chunk04`), `H_common` is capped at $H$,
+  and query timesteps run up to $T - H$.
 
 Defaults: $M = 4$ samples per timestep, stride 1.
 
@@ -77,7 +80,7 @@ Settings: $k = 8$, $q = 0.9$, $M = 4$, top fraction 0.5.
 Spearman correlation with real max coverage at $H = 300$ (12 policies, 95% seed-cluster bootstrap intervals), from
 [`results/summary/ranking_results.csv`](../results/summary/ranking_results.csv):
 
-| Score | Spearman | Pairwise accuracy |
+| Score | Spearman | Pairwise accuracy (54 sig. pairs) |
 |---|---|---|
 | Action MSE | 0.825 [0.818, 0.902] | 0.926 |
 | Cumulative deviation | 0.888 [0.874, 0.951] | 0.963 |
